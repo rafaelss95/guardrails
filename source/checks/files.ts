@@ -1,4 +1,5 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const skippedDirectoryNames = new Set<string>([
@@ -14,11 +15,32 @@ const skippedDirectoryNames = new Set<string>([
 ]);
 
 export function listFiles(root: string): ReadonlyArray<string> {
-  return collectFilePaths(root).toSorted();
+  return (gitFilePaths(root) ?? collectFilePaths(root)).toSorted();
 }
 
 export function readSourceTexts(root: string): ReadonlyArray<SourceText> {
   return listFiles(root).map((filePath) => ({ filePath, text: readFileSync(filePath, 'utf8') }));
+}
+
+function gitFilePaths(root: string): string[] | null {
+  try {
+    const output = execFileSync(
+      'git',
+      ['ls-files', '--cached', '--exclude-standard', '--others', '-z'],
+      { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
+    );
+    const filePaths: string[] = [];
+    for (const path of output.split('\0')) {
+      const filePath = join(root, path);
+      if (path.length === 0 || !existsSync(filePath)) {
+        continue;
+      }
+      filePaths.push(filePath);
+    }
+    return filePaths;
+  } catch {
+    return null;
+  }
 }
 
 function collectFilePaths(directory: string): string[] {

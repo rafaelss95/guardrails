@@ -2,6 +2,18 @@ import typescript from 'typescript';
 import { isExit } from '#source/checks/syntax-tree';
 
 const minimumChainLength = 2;
+const comparisonOperators = new Set([
+  typescript.SyntaxKind.EqualsEqualsEqualsToken,
+  typescript.SyntaxKind.ExclamationEqualsEqualsToken,
+  typescript.SyntaxKind.GreaterThanEqualsToken,
+  typescript.SyntaxKind.GreaterThanToken,
+  typescript.SyntaxKind.LessThanEqualsToken,
+  typescript.SyntaxKind.LessThanToken,
+]);
+const logicalOperators = new Set([
+  typescript.SyntaxKind.AmpersandAmpersandToken,
+  typescript.SyntaxKind.BarBarToken,
+]);
 
 export function controlFlowProblems(
   filePath: string,
@@ -64,6 +76,36 @@ function equalityChainName(
   return names.length < minimumChainLength ? null : comparedValue;
 }
 
+function comparedOperands(
+  expression: typescript.Expression,
+  source: typescript.SourceFile,
+): ReadonlySet<string> | null {
+  const condition = unwrapped(expression);
+  if (!typescript.isBinaryExpression(condition)) {
+    return null;
+  }
+  const operator = condition.operatorToken.kind;
+  if (logicalOperators.has(operator)) {
+    const left = comparedOperands(condition.left, source);
+    const right = comparedOperands(condition.right, source);
+    if (left == null || right == null) {
+      return null;
+    }
+    return new Set([...left].filter((name) => right.has(name)));
+  }
+  if (!comparisonOperators.has(operator)) {
+    return null;
+  }
+  const operands = new Set<string>();
+  for (const side of [condition.left, condition.right]) {
+    if (isComparableLiteral(side)) {
+      continue;
+    }
+    operands.add(side.getText(source));
+  }
+  return operands;
+}
+
 function exclusiveIfProblems(
   filePath: string,
   source: typescript.SourceFile,
@@ -71,23 +113,43 @@ function exclusiveIfProblems(
 ): ReadonlyArray<string> {
   const problems: string[] = [];
   let runCount = 0;
-  let compared = '';
+  let shared: ReadonlySet<string> = new Set();
+  let isEqualityRun = false;
+  let hasExitBefore = false;
   const flush = (): void => {
-    if (runCount >= minimumChainLength) {
-      problems.push(`${filePath} compares ${compared} with separate if statements`);
+    const [compared] = shared;
+    if (runCount >= minimumChainLength && compared != null) {
+      problems.push(
+        `${filePath} compares ${compared} with separate if statements, chain them with else if`,
+      );
     }
     runCount = 0;
-    compared = '';
+    shared = new Set();
   };
-  const firstIndex = statements.findIndex((statement) => !isGuard(statement));
-  for (const statement of firstIndex === -1 ? [] : statements.slice(firstIndex)) {
-    const name = separateComparisonName(statement, source);
-    if (name != null && (compared.length === 0 || compared === name)) {
-      compared = name;
-      runCount += 1;
+  for (const statement of statements) {
+    if (!typescript.isIfStatement(statement) || statement.elseStatement != null) {
+      flush();
       continue;
     }
-    flush();
+    const operands = comparedOperands(statement.expression, source);
+    if (operands == null || operands.size === 0) {
+      flush();
+      continue;
+    }
+    const isEquality = comparedName(statement.expression, source) != null;
+    const common = new Set([...shared].filter((name) => operands.has(name)));
+    const isExclusive = hasExitBefore || (isEqualityRun && isEquality);
+    if (runCount > 0 && common.size > 0 && isExclusive) {
+      shared = common;
+      runCount += 1;
+      isEqualityRun &&= isEquality;
+    } else {
+      flush();
+      shared = operands;
+      runCount = 1;
+      isEqualityRun = isEquality;
+    }
+    hasExitBefore = isExit(statement.thenStatement);
   }
   flush();
   return problems;
@@ -115,14 +177,6 @@ function isComparableLiteral(expression: typescript.Expression): boolean {
   return typescript.isStringLiteral(expression) || typescript.isNumericLiteral(expression);
 }
 
-function isGuard(statement: typescript.Statement): boolean {
-  return (
-    typescript.isIfStatement(statement) &&
-    statement.elseStatement == null &&
-    isExit(statement.thenStatement)
-  );
-}
-
 function isNegatedLogicalCondition(expression: typescript.Expression): boolean {
   const condition = unwrapped(expression);
   if (
@@ -137,20 +191,6 @@ function isNegatedLogicalCondition(expression: typescript.Expression): boolean {
     (operand.operatorToken.kind === typescript.SyntaxKind.AmpersandAmpersandToken ||
       operand.operatorToken.kind === typescript.SyntaxKind.BarBarToken)
   );
-}
-
-function separateComparisonName(
-  statement: typescript.Statement,
-  source: typescript.SourceFile,
-): string | null {
-  if (
-    !typescript.isIfStatement(statement) ||
-    statement.elseStatement != null ||
-    isGuard(statement)
-  ) {
-    return null;
-  }
-  return comparedName(statement.expression, source);
 }
 
 function unwrapped(expression: typescript.Expression): typescript.Expression {
