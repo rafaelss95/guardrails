@@ -1,6 +1,13 @@
 import typescript from 'typescript';
 import { isExit } from '#source/checks/syntax-tree';
 
+const builtinNamespaces = new Set<string>(['Math', 'Node', 'Number', 'Symbol']);
+const enumMemberPattern = /^[A-Z][A-Z\d_]*$/u;
+const enumNamePattern = /^[A-Z][A-Za-z]*$/u;
+const equalityOperators = new Set([
+  typescript.SyntaxKind.EqualsEqualsEqualsToken,
+  typescript.SyntaxKind.ExclamationEqualsEqualsToken,
+]);
 const minimumChainLength = 2;
 const comparisonOperators = new Set([
   typescript.SyntaxKind.EqualsEqualsEqualsToken,
@@ -23,6 +30,12 @@ export function controlFlowProblems(
   const visit = (node: typescript.Node): void => {
     if (typescript.isIfStatement(node)) {
       problems.push(...ifStatementProblems(filePath, source, node));
+    }
+    if (typescript.isConditionalExpression(node)) {
+      const compared = enumComparedName(node.condition, source);
+      if (compared != null) {
+        problems.push(`${filePath} chooses by ${compared} with a ternary instead of switch`);
+      }
     }
     if (
       typescript.isBlock(node) ||
@@ -55,6 +68,23 @@ function comparedName(
     return expression.right.getText(source);
   }
   return null;
+}
+
+function enumComparedName(
+  expression: typescript.Expression,
+  source: typescript.SourceFile,
+): string | null {
+  const condition = unwrapped(expression);
+  if (
+    !typescript.isBinaryExpression(condition) ||
+    !equalityOperators.has(condition.operatorToken.kind)
+  ) {
+    return null;
+  }
+  if (isEnumMember(condition.right)) {
+    return condition.left.getText(source);
+  }
+  return isEnumMember(condition.left) ? condition.right.getText(source) : null;
 }
 
 function equalityChainName(
@@ -164,17 +194,36 @@ function ifStatementProblems(
   if (isNegatedLogicalCondition(statement.expression)) {
     problems.push(`${filePath} negates a logical group instead of negating each condition`);
   }
+  const isChainLink =
+    typescript.isIfStatement(statement.parent) && statement.parent.elseStatement === statement;
   const isChainStart =
     statement.elseStatement != null && !typescript.isIfStatement(statement.parent);
   const compared = isChainStart ? equalityChainName(statement, source) : null;
+  const enumCompared = isChainLink ? null : enumComparedName(statement.expression, source);
   if (compared != null) {
     problems.push(`${filePath} compares ${compared} with if instead of switch`);
+  } else if (enumCompared != null) {
+    problems.push(`${filePath} branches on ${enumCompared} with if instead of switch`);
   }
   return problems;
 }
 
 function isComparableLiteral(expression: typescript.Expression): boolean {
-  return typescript.isStringLiteral(expression) || typescript.isNumericLiteral(expression);
+  return (
+    typescript.isStringLiteral(expression) ||
+    typescript.isNumericLiteral(expression) ||
+    isEnumMember(expression)
+  );
+}
+
+function isEnumMember(expression: typescript.Expression): boolean {
+  return (
+    typescript.isPropertyAccessExpression(expression) &&
+    typescript.isIdentifier(expression.expression) &&
+    !builtinNamespaces.has(expression.expression.text) &&
+    enumNamePattern.test(expression.expression.text) &&
+    enumMemberPattern.test(expression.name.text)
+  );
 }
 
 function isNegatedLogicalCondition(expression: typescript.Expression): boolean {

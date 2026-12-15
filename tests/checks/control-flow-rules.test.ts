@@ -110,3 +110,51 @@ test('tests of the same value that can both pass stay separate', () => {
   );
   expect(controlFlowProblems('neighbors.ts', source)).toEqual([]);
 });
+
+test('a test or a ternary on an enum member is a switch', () => {
+  const source = parsedSource(
+    'theme.ts',
+    [
+      'function pick(theme: Theme, size: number) {',
+      '  if (theme === Theme.DARK) {',
+      "    return 'night';",
+      '  }',
+      '  if (Theme.LIGHT !== theme) {',
+      "    return 'day';",
+      '  } else if (theme === Theme.DARK) {',
+      "    return 'dusk';",
+      '  }',
+      '  if (size === Number.MAX_SAFE_INTEGER || size === Math.PI) {',
+      "    return 'wide';",
+      '  }',
+      "  return theme === Theme.LIGHT ? 'light' : (theme.length > 0 ? 'other' : 'none');",
+      '}',
+      '',
+    ].join('\n'),
+  );
+  expect(controlFlowProblems('theme.ts', source)).toEqual([
+    'theme.ts branches on theme with if instead of switch',
+    'theme.ts branches on theme with if instead of switch',
+    'theme.ts chooses by theme with a ternary instead of switch',
+  ]);
+});
+
+test('a chain of tests on one enum is a switch', () => {
+  const source = parsedSource(
+    'chain.ts',
+    [
+      'function pick(theme: Theme) {',
+      '  if (theme === Theme.DARK) {',
+      "    return 'night';",
+      '  } else if (theme === Theme.LIGHT) {',
+      "    return 'day';",
+      '  }',
+      "  return 'none';",
+      '}',
+      '',
+    ].join('\n'),
+  );
+  expect(controlFlowProblems('chain.ts', source)).toEqual([
+    'chain.ts compares theme with if instead of switch',
+  ]);
+});
