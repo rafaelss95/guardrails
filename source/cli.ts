@@ -1,8 +1,10 @@
 import { spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { reportProblems } from '#source/checks/report';
 
+const DUPLICATE_CONFIGURATION_FILE_NAME = '.jscpd.json';
 const FIRST_ARGUMENT_INDEX = 2;
 const [, cliPath = ''] = process.argv;
 const [command = '', ...commandArguments] = process.argv.slice(FIRST_ARGUMENT_INDEX);
@@ -13,6 +15,8 @@ export enum Command {
   BUILT_ASSETS = 'built-assets',
   CHECK = 'check',
   COMMIT_TITLE = 'commit-title',
+  DEAD_CODE = 'dead-code',
+  DUPLICATES = 'duplicates',
   FORMAT = 'format',
   LIGHTHOUSE = 'lighthouse',
   LINE_ENDINGS = 'line-endings',
@@ -29,15 +33,24 @@ const checkCommands = [
   [Command.SORTED],
   [Command.LINE_ENDINGS],
   [Command.SOURCE],
+  [Command.DUPLICATES],
+  [Command.DEAD_CODE],
 ] as const;
 
 function commandFrom(text: string): Command | null {
   return Object.values(Command).find((value) => value === text) ?? null;
 }
 
-function packageBinary(packageName: string, binaryPath: string): string {
-  const manifestPath = fileURLToPath(import.meta.resolve(`${packageName}/package.json`));
-  return join(dirname(manifestPath), binaryPath);
+function duplicateArguments(): ReadonlyArray<string> {
+  if (existsSync(DUPLICATE_CONFIGURATION_FILE_NAME)) {
+    return commandArguments;
+  }
+  const configurationPath = join(import.meta.dirname, '..', 'configs', 'jscpd.json');
+  return [['--config', configurationPath, '.'], commandArguments].flat();
+}
+
+function packageFile(specifier: string, relativePath: string): string {
+  return join(dirname(fileURLToPath(import.meta.resolve(specifier))), relativePath);
 }
 
 async function run(current: Command): Promise<number> {
@@ -54,6 +67,13 @@ async function run(current: Command): Promise<number> {
     case Command.COMMIT_TITLE:
       await import('#source/commands/check-commit-message');
       return Number(process.exitCode ?? 0);
+    case Command.DEAD_CODE:
+      return runTool(
+        packageFile('knip', '../bin/knip.js'),
+        [['--reporter', 'compact'], commandArguments].flat(),
+      );
+    case Command.DUPLICATES:
+      return runTool(packageFile('jscpd/package.json', 'run-jscpd.js'), duplicateArguments());
     case Command.FORMAT:
       return runFormatters();
     case Command.LIGHTHOUSE:
@@ -64,10 +84,10 @@ async function run(current: Command): Promise<number> {
       return Number(process.exitCode ?? 0);
     case Command.LINT:
       return runTool(
-        packageBinary('oxlint', 'bin/oxlint'),
+        packageFile('oxlint/package.json', 'bin/oxlint'),
         [['--type-aware'], commandArguments].flat(),
         [],
-        { OXLINT_TSGOLINT_PATH: packageBinary('oxlint-tsgolint', 'bin/tsgolint.js') },
+        { OXLINT_TSGOLINT_PATH: packageFile('oxlint-tsgolint/package.json', 'bin/tsgolint.js') },
       );
     case Command.SORTED:
       await import('#source/commands/check-sorted');
@@ -94,7 +114,7 @@ function runChecks(): number {
 
 function runFormatters(): number {
   const checkOption = isCheckMode ? ['--check'] : [];
-  const oxfmtExitCode = runTool(packageBinary('oxfmt', 'bin/oxfmt'), checkOption);
+  const oxfmtExitCode = runTool(packageFile('oxfmt/package.json', 'bin/oxfmt'), checkOption);
   const scriptExitCodes = ['format-astro.ts', 'strip-function-blank-lines.ts'].map((script) =>
     runTool(join(import.meta.dirname, 'commands', script), checkOption, ['--import', 'tsx']),
   );
