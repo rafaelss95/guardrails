@@ -11,7 +11,7 @@ export function ruleOrderProblems(filePath: string, text: string): ReadonlyArray
 
 function blockProblems(filePath: string, text: string, block: Block): ReadonlyArray<string> {
   const problems: string[] = [];
-  const order: OrderState = { atRule: null, importStatement: null, selector: null };
+  let order: OrderState = { atRule: null, importStatement: null, selector: null };
   for (
     let cursor = skipGap(text, block.start, block.end);
     cursor < block.end;
@@ -21,12 +21,14 @@ function blockProblems(filePath: string, text: string, block: Block): ReadonlyAr
     const header = text.slice(cursor, stop).replaceAll(/\s+/gu, ' ').trim();
     if (text.charAt(stop) !== '{') {
       problems.push(...statementProblems(filePath, header, order));
+      order = orderAfterStatement(order, header);
       cursor = stop + 1;
       continue;
     }
     const close = matchingBrace(text, stop);
     cursor = close + 1;
     problems.push(...headerProblems(filePath, header, order, block.isTopLevel));
+    order = orderAfterHeader(order, header, block.isTopLevel);
     if (header.startsWith('@') && !conditionalAtRulePattern.test(header)) {
       continue;
     }
@@ -51,7 +53,6 @@ function headerProblems(
     if (order.atRule != null && naturalOrder(order.atRule, header) > 0) {
       problems.push(`${filePath} at-rules are not alphabetical at ${header}`);
     }
-    order.atRule = header;
     return problems;
   }
   if (order.atRule != null) {
@@ -60,7 +61,6 @@ function headerProblems(
   if (order.selector != null && naturalOrder(order.selector, header) > 0) {
     problems.push(`${filePath} rules are not alphabetical at ${header}`);
   }
-  order.selector = header;
   problems.push(...pseudoClassProblems(filePath, header));
   return problems;
 }
@@ -82,6 +82,17 @@ function naturalOrder(one: string, other: string): number {
     return oneChunk < otherChunk ? -1 : 1;
   }
   return oneChunks.length === otherChunks.length ? 0 : -1;
+}
+
+function orderAfterHeader(order: OrderState, header: string, isTopLevel: boolean): OrderState {
+  if (conditionalAtRulePattern.test(header) && isTopLevel) {
+    return order;
+  }
+  return header.startsWith('@') ? { ...order, atRule: header } : { ...order, selector: header };
+}
+
+function orderAfterStatement(order: OrderState, statement: string): OrderState {
+  return statement.startsWith('@import') ? { ...order, importStatement: statement } : order;
 }
 
 function pseudoClassProblems(filePath: string, header: string): ReadonlyArray<string> {
@@ -128,7 +139,6 @@ function statementProblems(
   if (order.importStatement != null && naturalOrder(order.importStatement, statement) > 0) {
     problems.push(`${filePath} imports are not alphabetical at ${statement}`);
   }
-  order.importStatement = statement;
   return problems;
 }
 

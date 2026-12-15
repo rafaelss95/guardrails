@@ -25,7 +25,7 @@ const validConfiguration = {
     suspicious: 'error',
   },
   plugins: ['eslint', 'import', 'jest', 'oxc', 'typescript', 'unicorn', 'vitest'],
-  rules: Object.fromEntries([
+  rules: Object.fromEntries<unknown>([
     ['max-lines', ['error', lineLimit(LINE_LIMIT_COUNT)]],
     ['no-magic-numbers', ['error', magicNumberOptions]],
     ['one-var', 'off'],
@@ -157,5 +157,5 @@ function withRule(name: string, value: unknown): unknown {
 }
 
 function lineLimit(count: number): unknown {
-  return Object.fromEntries([['max', count]]);
+  return Object.fromEntries<unknown>([['max', count]]);
 }

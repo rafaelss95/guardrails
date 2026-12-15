@@ -5,7 +5,7 @@ import {
   templateText,
   withoutEmbeddedBlocks,
 } from '#source/checks/astro-sections';
-import { isAstroNode, nodeProperty, stringProperty } from '#source/checks/astro-tree';
+import { isAstroNode, nodeProperty, nodeType, stringProperty } from '#source/checks/astro-tree';
 import { isAstroFile, isCopyFile, isMarkupFile } from '#source/checks/file-kinds';
 import { configuration } from '#source/configuration';
 
@@ -121,7 +121,7 @@ function hasVisibleCopyNode(value: unknown): boolean {
   if (!isAstroNode(value)) {
     return false;
   }
-  switch (stringProperty(value, 'type')) {
+  switch (nodeType(value)) {
     case 'JSXElement':
       return hasVisibleElementCopy(value);
     case 'JSXExpressionContainer':
@@ -147,7 +147,7 @@ function isVisibleStringExpression(value: unknown): boolean {
   if (!isAstroNode(value)) {
     return false;
   }
-  switch (stringProperty(value, 'type')) {
+  switch (nodeType(value)) {
     case 'JSXExpressionContainer':
       return isVisibleStringExpression(nodeProperty(value, 'expression'));
     case 'Literal':

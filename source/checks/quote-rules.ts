@@ -1,6 +1,6 @@
 import { isLanguageCheckedFile, isMarkdownFile } from '#source/checks/file-kinds';
 
-const curlyQuotePattern = /[‘’“”]/u;
+const curlyQuotePattern = /[\p{Pf}\p{Pi}]/u;
 
 export function quoteProblems(filePath: string, text: string): ReadonlyArray<string> {
   if (!isLanguageCheckedFile(filePath) || isMarkdownFile(filePath)) {

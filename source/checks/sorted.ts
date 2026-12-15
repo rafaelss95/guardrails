@@ -17,7 +17,7 @@ import { parsedSource } from '#source/checks/syntax-tree';
 
 const LIST_MARKER_LENGTH = 2;
 const checkScriptPattern = /"check":\s*"([^"]+)"/u;
-const classAttributePattern = /(?<![\w:-])(?:class|className)=(["'])([^"'{}]*)\1/gu;
+const classAttributePattern = /(?<![\w:-])(?:class|className)=(?:"([^"{}]*)"|'([^'{}]*)')/gu;
 const minimumSortableCount = 2;
 const sortMarkerPattern = /<!-- sort:([a-z0-9-]+) -->/gu;
 const sortableLiteralPattern = /^[a-z0-9.*/_-]+$/u;
@@ -47,8 +47,10 @@ function checkScriptProblems(filePath: string, text: string): ReadonlyArray<stri
 function classNameProblems(filePath: string, text: string): ReadonlyArray<string> {
   const problems: string[] = [];
   for (const match of text.matchAll(classAttributePattern)) {
-    const [, , value = ''] = match;
-    const classes = value.split(/\s+/u).filter((name) => name.length > 0);
+    const [, doubleQuoted, singleQuoted] = match;
+    const classes = (doubleQuoted ?? singleQuoted ?? '')
+      .split(/\s+/u)
+      .filter((name) => name.length > 0);
     if (isSorted(classes)) {
       continue;
     }

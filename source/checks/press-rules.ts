@@ -10,9 +10,10 @@ export function pressProblems(filePath: string, style: string): ReadonlyArray<st
   const pressedTargets = new Set<string>();
   root.walkRules((rule) => {
     for (const selector of rule.selectors) {
-      if (pressPattern.test(selector)) {
-        pressedTargets.add(selector.replace(pressPattern, ''));
+      if (!pressPattern.test(selector)) {
+        continue;
       }
+      pressedTargets.add(selector.replace(pressPattern, ''));
     }
   });
   const problems: string[] = [];

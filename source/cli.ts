@@ -38,7 +38,7 @@ const checkCommands = [
 ] as const;
 
 function commandFrom(text: string): Command | null {
-  return Object.values(Command).find((value) => value === text) ?? null;
+  return isCommand(text) ? text : null;
 }
 
 function duplicateArguments(): ReadonlyArray<string> {
@@ -49,8 +49,13 @@ function duplicateArguments(): ReadonlyArray<string> {
   return [['--config', configurationPath, '.'], commandArguments].flat();
 }
 
+function isCommand(text: string): text is Command {
+  return Object.values<string>(Command).includes(text);
+}
+
 function packageFile(specifier: string, relativePath: string): string {
-  return join(dirname(fileURLToPath(import.meta.resolve(specifier))), relativePath);
+  const resolvedPath = fileURLToPath(import.meta.resolve(specifier));
+  return join(dirname(resolvedPath), relativePath);
 }
 
 async function run(current: Command): Promise<number> {

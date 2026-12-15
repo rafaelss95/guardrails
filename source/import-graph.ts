@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join, normalize, relative, sep } from 'node:path';
+import { isRecord } from '#source/json-values';
 
 const TYPE_SCRIPT_EXTENSION = '.ts';
 const hashImportPattern = /(?:\bfrom\s+|\bimport\s*\(?\s*)["'](#[^"']+)["']/gu;
@@ -33,9 +34,13 @@ export function hashImports(text: string): ReadonlyArray<string> {
 }
 
 export function packageImportAliases(packageText: string): ReadonlyArray<ImportAlias> {
-  const { imports = {} } = JSON.parse(packageText) as PackageImports;
+  const manifest: unknown = JSON.parse(packageText);
+  const imports = isRecord(manifest) && isRecord(manifest.imports) ? manifest.imports : {};
   const aliases: ImportAlias[] = [];
   for (const [key, target] of Object.entries(imports)) {
+    if (typeof target !== 'string') {
+      continue;
+    }
     aliases.push({ prefix: key.replace(/\*$/u, ''), target });
   }
   aliases.sort((one, other) => other.prefix.length - one.prefix.length);
@@ -64,5 +69,3 @@ export function resolvedImport(
 }
 
 export type ImportAlias = { prefix: string; target: string };
-
-type PackageImports = { imports?: Record<string, string> };

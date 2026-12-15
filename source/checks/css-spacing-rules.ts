@@ -81,22 +81,39 @@ function formattedGap(gap: string, mode: GapMode): string {
   return gap.includes('\n') ? `\n${indent}` : gap;
 }
 
-function gapMode(
+function gapBefore(
   isNested: boolean,
-  hasSeenChild: boolean,
   previousKind: NodeKind | null,
-  kind: NodeKind,
+  isStatement: boolean,
 ): GapMode {
-  if (kind === NodeKind.COMMENT || kind === NodeKind.DECLARATION) {
-    return GapMode.KEEP;
-  }
-  if (!hasSeenChild) {
+  if (previousKind == null) {
     return isNested ? GapMode.NONE : GapMode.KEEP;
   }
-  if (kind === NodeKind.AT_STATEMENT && previousKind === NodeKind.AT_STATEMENT) {
-    return GapMode.NONE;
+  switch (previousKind) {
+    case NodeKind.AT_RULE:
+      return GapMode.ONE;
+    case NodeKind.AT_STATEMENT:
+      return isStatement ? GapMode.NONE : GapMode.ONE;
+    case NodeKind.COMMENT:
+      return GapMode.KEEP;
+    case NodeKind.DECLARATION:
+    case NodeKind.RULE:
+      return GapMode.ONE;
   }
-  return previousKind === NodeKind.COMMENT ? GapMode.KEEP : GapMode.ONE;
+}
+
+function gapMode(isNested: boolean, previousKind: NodeKind | null, kind: NodeKind): GapMode {
+  switch (kind) {
+    case NodeKind.AT_RULE:
+      return gapBefore(isNested, previousKind, false);
+    case NodeKind.AT_STATEMENT:
+      return gapBefore(isNested, previousKind, true);
+    case NodeKind.COMMENT:
+    case NodeKind.DECLARATION:
+      return GapMode.KEEP;
+    case NodeKind.RULE:
+      return gapBefore(isNested, previousKind, false);
+  }
 }
 
 function ignorePatterns(text: string): ReadonlyArray<string> {
@@ -120,7 +137,7 @@ function normalizedList(text: string, index: number, isNested: boolean): CssSlic
       break;
     }
     const node = readNode(text, cursor);
-    const mode = gapMode(isNested, previousKind != null, previousKind, node.kind);
+    const mode = gapMode(isNested, previousKind, node.kind);
     output += formattedGap(text.slice(gapStart, node.start), mode);
     output += node.hasBlock ? normalizedBlock(text, node) : text.slice(node.start, node.end);
     previousKind = node.kind;

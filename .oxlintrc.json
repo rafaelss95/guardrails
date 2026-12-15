@@ -109,7 +109,9 @@
     "sort-imports": "off",
     "sort-keys": "error",
     "typescript/array-type": ["error", { "default": "array", "readonly": "generic" }],
+    "typescript/consistent-return": "off",
     "typescript/consistent-type-definitions": ["error", "type"],
+    "typescript/prefer-readonly-parameter-types": "off",
     "typescript/switch-exhaustiveness-check": [
       "error",
       {

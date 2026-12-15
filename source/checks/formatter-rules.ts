@@ -1,10 +1,12 @@
 import { isOxfmtConfigurationFile, isPrettierConfigurationFile } from '#source/checks/file-kinds';
+import { isRecord } from '#source/json-values';
 
 export function formatterOptionProblems(filePath: string, text: string): ReadonlyArray<string> {
   if (!isOxfmtConfigurationFile(filePath) && !isPrettierConfigurationFile(filePath)) {
     return [];
   }
-  const { objectWrap, singleQuote: isSingleQuote } = JSON.parse(text) as FormatterOptions;
+  const options: unknown = JSON.parse(text);
+  const { objectWrap = null, singleQuote: isSingleQuote = null } = isRecord(options) ? options : {};
   const problems: string[] = [];
   if (isSingleQuote !== true) {
     problems.push(`${filePath} lets the formatter write double quotes`);
@@ -14,5 +16,3 @@ export function formatterOptionProblems(filePath: string, text: string): Readonl
   }
   return problems;
 }
-
-type FormatterOptions = { objectWrap?: string; singleQuote?: boolean };

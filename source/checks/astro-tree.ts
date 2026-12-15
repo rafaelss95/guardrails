@@ -10,6 +10,10 @@ export function nodeProperty(value: unknown, property: string): AstroNode | null
   return isAstroNode(result) ? result : null;
 }
 
+export function nodeType(value: unknown): string {
+  return stringProperty(value, 'type') ?? '';
+}
+
 export function stringProperty(value: unknown, property: string): string | null {
   if (!isAstroNode(value)) {
     return null;
