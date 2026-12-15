@@ -25,7 +25,12 @@ function fileIdentifierProblems(
 ): ReadonlyArray<string> {
   const problems: string[] = [];
   if (isMarkupFile(file.filePath)) {
+    const seen = new Set<string>();
     for (const [, name = ''] of file.text.matchAll(/(?<![\w-])id="([^"]+)"/gu)) {
+      if (seen.has(name)) {
+        problems.push(`${file.filePath} gives ${name} an id more than once`);
+      }
+      seen.add(name);
       if (allowed.has(name)) {
         continue;
       }
