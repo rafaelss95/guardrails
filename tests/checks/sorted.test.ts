@@ -110,3 +110,18 @@ test('enum members, type fields, and type aliases are sorted', () => {
     `${path} Alpha fields are not sorted: alpha, beta, 1`,
   ]);
 });
+
+test('class names and the check script steps are sorted', () => {
+  const root = writeTree({
+    '.gitignore': gitignore,
+    'README.md': readme,
+    'package.json': '{ "scripts": { "check": "toolkit check && astro check" } }\n',
+    'src/Card.astro': '<div class="card card-wide">\n  <p class="text strong"></p>\n</div>\n',
+    'src/card.tsx': "export const card = <div className='wide card' class:list={['b', 'a']} />;\n",
+  });
+  expect(checkSorted(root)).toEqual([
+    'package.json check runs toolkit check, astro check out of order',
+    'src/Card.astro:2 class names are not sorted: text strong',
+    'src/card.tsx:1 class names are not sorted: wide card',
+  ]);
+});

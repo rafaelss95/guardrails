@@ -72,7 +72,7 @@
     ]
   },
   "scripts": {
-    "check": "pnpm run typecheck && node bin/toolkit.js check && pnpm run test",
+    "check": "node bin/toolkit.js check && pnpm run test && pnpm run typecheck",
     "format": "node bin/toolkit.js format",
     "format:check": "node bin/toolkit.js format --check",
     "test": "vitest run --coverage",
