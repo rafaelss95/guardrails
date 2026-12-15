@@ -20,13 +20,15 @@ Do not use an em dash in prose. Do not use a semicolon in prose. Do not use bold
 
 Do not concatenate or interpolate copy text. A text that needs a value is a function exported by `source/copy.ts` that takes the value as a typed parameter, such as `coverLead(drawingCount)`. Texts in `copy.text` and `bookCopy.text` have no placeholders. A function that takes a count writes it with `countedText` or `countForm` from `source/counted-text.ts`, so the noun and every word that agrees with it take the singular for one, as in `countedText(drawingCount, 'desenho', 'desenhos')`. The copy writes no number either. A number in a text, such as an age, a number of days, a paper weight, or a date, is a parameter, and the caller passes it from the module that owns it, so the same number never drifts between two texts or between a text and the code. A paper size such as A4, an article of law, an ordinal, and 100% stay as written. A function whose count can be zero returns its own text for zero, such as `if (drawingCount === 0) { return 'Nenhum desenho pintado'; }`, so the empty case reads as a sentence and not as a number.
 
+Copy says dispositivo, never aparelho. Code and copy write the straight quotes `"` and `'`, never curly quotes.
+
 Copy has no emoji or icon characters. An icon is an SVG component. The legal marks © and ® are text, not icons, so they are allowed.
 
 What the copy says, and the words it uses, follow [Product requirements](product.md).
 
 ## Comments
 
-Do not write comments in code, style sheets, markup, or JSON configuration.
+Do not write comments in code, style sheets, markup, or JSON configuration. A decision or requirement reference such as FR-30 or D-12 lives in the docs, not in code.
 
 `.oxlintrc.json` is plain JSON. The reason a lint rule is off lives in [lint-exceptions.md](lint-exceptions.md).
 
@@ -44,9 +46,11 @@ Declare type aliases at the end of the file, in alphabetical order, after classe
 
 A constant never only renames an import or a module constant: read the original name instead. A copy of a variable that changes, taken to compare later, is not a rename.
 
-Use `switch` instead of a chain of `if` tests on one value. Sort its cases alphabetically and do not add a `default`. A case has no braces, unless it declares a variable and needs its own block. Sequential `if` tests that exclude each other on the same value use `else if`, after any leading guard that returns, throws, continues, or breaks.
+Use `switch` instead of a chain of `if` tests on one value. A single `if` or a ternary that compares a value with an enum member is a `switch` too. Sort its cases alphabetically and do not add a `default`. A case has no braces, unless it declares a variable and needs its own block. Sequential `if` tests that exclude each other on the same value use `else if`, after any leading guard that returns, throws, continues, or breaks.
 
 Do not nest a ternary.
+
+Do not reassign a parameter or change its properties. Build a new value instead.
 
 Every number other than `0`, `1`, and `-1` is a named constant, except array indexes and enum values.
 
@@ -74,7 +78,9 @@ Keep nesting at most 3 levels. That covers JavaScript blocks, nested callbacks, 
 
 ## Markup
 
-Do not leave a blank line inside HTML markup. Sort the attributes of each element alphabetically.
+Do not leave a blank line inside HTML markup. Sort the attributes of each element alphabetically, and the class names inside a `class` attribute.
+
+Every `input`, `select`, and `textarea` has a label: a `label` around it, a `label` whose `for` points at its `id`, `aria-label`, or `aria-labelledby`. A markup file gives an `id` once.
 
 Do not use an inline style.
 
@@ -122,7 +128,11 @@ Use `rem` for lengths, including borders. Do not use `px`. Use `em` only for `le
 
 Name breakpoints with `@custom-media` in `breakpoints.css` and use those names in `@media`. Do not write a raw width in a media query. Pair a breakpoint that starts at a width with one that ends there, so two queries split the widths into bands that never overlap.
 
-Define `@keyframes` for every animation name. Choose animation behavior by interaction. When the styles animate or transition, the motion sits inside `prefers-reduced-motion: no-preference`, and any gentler version sits inside `prefers-reduced-motion: reduce`.
+Define `@keyframes` for every animation name. Choose animation behavior by interaction. Every animation, and every transition of something other than color, opacity, or shadow, sits inside `prefers-reduced-motion: no-preference`, and any gentler version sits inside `prefers-reduced-motion: reduce`. A rule that sets the motion outside both stops it with `animation: none` or `transition: none` for the same selector inside `reduce`.
+
+An element with `cursor: pointer` has an `:active` press in the same sheet. A default set through `:where()`, such as the pointer cursor of a reset, leaves the press to the components.
+
+A part that moves while its card or row is hovered, such as an arrow that slides in, has `pointer-events: none`, so it never covers the link under it.
 
 Hover motion comes from the shared classes in `animations.css`, and a component does not write its own. A card, any surface that groups content, carries `hover-lift`, so on hover it rises 0.375rem and gains a soft shadow over 0.25s. The card sets its resting shadow in `--card-shadow` and leaves `box-shadow` to `hover-lift`.
 
@@ -154,6 +164,8 @@ Name files and folders in English, except the Portuguese route files in `src/pag
 
 Tracked text files use LF and end with a newline. Files stay under 1000 lines.
 
+Code is never duplicated: a block of 5 lines and 50 tokens that appears twice moves into a shared function or module. Every file, export, and dependency is used.
+
 An SVG in `public` holds one `svg` root and no comment.
 
 Pick the image format by what the image is:
@@ -165,7 +177,7 @@ Pick the image format by what the image is:
 
 ## Sorting
 
-Sort JSON keys, enum members, `type` fields, type aliases, constant string and path lists in `scripts`, `source`, and `src`, `.gitignore` entries, and the lists between sort markers in Markdown files. `package-lock.json` is generated and is not sorted by hand.
+Sort JSON keys, enum members, `type` fields, type aliases, constant string and path lists in `scripts`, `source`, and `src`, `.gitignore` entries, class names, the steps of the `check` script in `package.json`, and the lists between sort markers in Markdown files. `package-lock.json` is generated and is not sorted by hand.
 
 Oxfmt sorts imports.
 

@@ -36,13 +36,15 @@ import { hexColorProblems } from '#source/checks/hex-color-rules';
 import { hrefProblems } from '#source/checks/href-rules';
 import { identifierProblems } from '#source/checks/identifier-rules';
 import { importCycleProblems, relativeImportProblems } from '#source/checks/import-rules';
+import { labelProblems } from '#source/checks/label-rules';
 import { languageProblems } from '#source/checks/language-rules';
 import { markupProblems } from '#source/checks/markup-rules';
-import { reducedMotionProblems } from '#source/checks/motion-rules';
 import { oxlintConfigurationProblems } from '#source/checks/oxlint-rules';
 import { packageProblems } from '#source/checks/package-rules';
 import { polarityScriptProblems, polarityStyleProblems } from '#source/checks/polarity-rules';
 import { quantityNameProblems } from '#source/checks/quantity-rules';
+import { quoteProblems } from '#source/checks/quote-rules';
+import { referenceProblems } from '#source/checks/reference-rules';
 import { renderProblems } from '#source/checks/render-rules';
 import { svgProblems } from '#source/checks/svg-rules';
 import { switchCaseBraceProblems } from '#source/checks/switch-case-rules';
@@ -50,6 +52,7 @@ import { parsedSource, scriptTexts } from '#source/checks/syntax-tree';
 import { testFileProblems } from '#source/checks/test-file-rules';
 import { typescriptProblems } from '#source/checks/typescript-rules';
 import { constGapProblems, valueProblems } from '#source/checks/value-rules';
+import { vocabularyProblems } from '#source/checks/vocabulary-rules';
 import { workflowProblems } from '#source/checks/workflow-rules';
 
 export function checkSourceRules(root: string): ReadonlyArray<string> {
@@ -74,7 +77,6 @@ export function checkSourceRules(root: string): ReadonlyArray<string> {
   for (const name of missingKeyframeNames(styles.join('\n'))) {
     problems.push(`CSS animation ${name} has no keyframes`);
   }
-  problems.push(...reducedMotionProblems(styles));
   return problems;
 }
 
@@ -94,12 +96,16 @@ function fileProblems(root: string, { filePath, text }: SourceText): ReadonlyArr
     fileExtensionProblems(filePath, text),
     flakyTestProblems(filePath, text),
     hrefProblems(filePath, text),
+    labelProblems(filePath, text),
     languageProblems(filePath, text),
     markupProblems(filePath, text),
     packageProblems(filePath, text),
+    quoteProblems(filePath, text),
+    referenceProblems(filePath, text),
     renderProblems(filePath, text),
     svgProblems(root, filePath, text),
     switchCaseBraceProblems(filePath, text),
+    vocabularyProblems(filePath, text),
     workflowProblems(filePath, text),
     isCssFile(filePath) || isMarkupFile(filePath) ? polarityStyleProblems(filePath, text) : [],
     scriptTexts(filePath, text).flatMap((script) => scriptProblems(filePath, script)),

@@ -1,8 +1,10 @@
 import { spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { reportProblems } from '#source/checks/report';
 
+const DUPLICATE_CONFIGURATION_FILE_NAME = '.jscpd.json';
 const FIRST_ARGUMENT_INDEX = 2;
 const [, cliPath = ''] = process.argv;
 const [command = '', ...commandArguments] = process.argv.slice(FIRST_ARGUMENT_INDEX);
@@ -14,6 +16,8 @@ export enum Command {
   CHECK = 'check',
   COMMIT_MESSAGE = 'commit-message',
   COMMIT_TITLE = 'commit-title',
+  DEAD_CODE = 'dead-code',
+  DUPLICATES = 'duplicates',
   FORMAT = 'format',
   LIGHTHOUSE = 'lighthouse',
   LINE_ENDINGS = 'line-endings',
@@ -31,56 +35,67 @@ const checkCommands = [
   [Command.SORTED],
   [Command.LINE_ENDINGS],
   [Command.SOURCE],
+  [Command.DUPLICATES],
+  [Command.DEAD_CODE],
 ] as const;
 
 function commandFrom(text: string): Command | null {
-  return Object.values(Command).find((value) => value === text) ?? null;
+  return isCommand(text) ? text : null;
 }
 
-function packageBinary(packageName: string, binaryPath: string): string {
-  const manifestPath = fileURLToPath(import.meta.resolve(`${packageName}/package.json`));
-  return join(dirname(manifestPath), binaryPath);
+function duplicateArguments(): ReadonlyArray<string> {
+  if (existsSync(DUPLICATE_CONFIGURATION_FILE_NAME)) {
+    return commandArguments;
+  }
+  const configurationPath = join(import.meta.dirname, '..', 'configs', 'jscpd.json');
+  return [['--config', configurationPath, '.'], commandArguments].flat();
 }
 
-async function run(current: Command): Promise<number> {
+function isCommand(text: string): text is Command {
+  return Object.values<string>(Command).includes(text);
+}
+
+function packageFile(specifier: string, relativePath: string): string {
+  const resolvedPath = fileURLToPath(import.meta.resolve(specifier));
+  return join(dirname(resolvedPath), relativePath);
+}
+
+function run(current: Command): number | Promise<number> {
   process.argv.splice(FIRST_ARGUMENT_INDEX, 1);
   switch (current) {
     case Command.ASSET_USAGE:
-      await import('#source/commands/check-unused-assets');
-      return Number(process.exitCode ?? 0);
+      return runModule('#source/commands/check-unused-assets');
     case Command.BUILT_ASSETS:
-      await import('#source/commands/check-built-assets');
-      return Number(process.exitCode ?? 0);
+      return runModule('#source/commands/check-built-assets');
     case Command.CHECK:
       return runChecks();
     case Command.COMMIT_MESSAGE:
-      await import('#source/commands/clean-commit-message');
-      return Number(process.exitCode ?? 0);
+      return runModule('#source/commands/clean-commit-message');
     case Command.COMMIT_TITLE:
-      await import('#source/commands/check-commit-message');
-      return Number(process.exitCode ?? 0);
+      return runModule('#source/commands/check-commit-message');
+    case Command.DEAD_CODE:
+      return runTool(
+        packageFile('knip', '../bin/knip.js'),
+        [['--reporter', 'compact'], commandArguments].flat(),
+      );
+    case Command.DUPLICATES:
+      return runTool(packageFile('jscpd/package.json', 'run-jscpd.js'), duplicateArguments());
     case Command.FORMAT:
       return runFormatters();
     case Command.LIGHTHOUSE:
-      await import('#source/commands/check-lighthouse');
-      return Number(process.exitCode ?? 0);
+      return runModule('#source/commands/check-lighthouse');
     case Command.LINE_ENDINGS:
-      await import('#source/commands/check-line-endings');
-      return Number(process.exitCode ?? 0);
+      return runModule('#source/commands/check-line-endings');
     case Command.LINT:
-      return runTool(packageBinary('oxlint', 'bin/oxlint'), commandArguments);
+      return runLint();
     case Command.PULL_REQUEST:
-      await import('#source/commands/clean-pull-request');
-      return Number(process.exitCode ?? 0);
+      return runModule('#source/commands/clean-pull-request');
     case Command.SORTED:
-      await import('#source/commands/check-sorted');
-      return Number(process.exitCode ?? 0);
+      return runModule('#source/commands/check-sorted');
     case Command.SOURCE:
-      await import('#source/commands/check-source-rules');
-      return Number(process.exitCode ?? 0);
+      return runModule('#source/commands/check-source-rules');
     case Command.STYLES:
-      await import('#source/commands/check-styles');
-      return Number(process.exitCode ?? 0);
+      return runModule('#source/commands/check-styles');
   }
 }
 
@@ -97,19 +112,35 @@ function runChecks(): number {
 
 function runFormatters(): number {
   const checkOption = isCheckMode ? ['--check'] : [];
-  const oxfmtExitCode = runTool(packageBinary('oxfmt', 'bin/oxfmt'), checkOption);
+  const oxfmtExitCode = runTool(packageFile('oxfmt/package.json', 'bin/oxfmt'), checkOption);
   const scriptExitCodes = ['format-astro.ts', 'strip-function-blank-lines.ts'].map((script) =>
     runTool(join(import.meta.dirname, 'commands', script), checkOption, ['--import', 'tsx']),
   );
   return Math.max(oxfmtExitCode, ...scriptExitCodes);
 }
 
+function runLint(): number {
+  return runTool(
+    packageFile('oxlint/package.json', 'bin/oxlint'),
+    [['--type-aware'], commandArguments].flat(),
+    [],
+    { OXLINT_TSGOLINT_PATH: packageFile('oxlint-tsgolint/package.json', 'bin/tsgolint.js') },
+  );
+}
+
+async function runModule(path: string): Promise<number> {
+  await import(path);
+  return Number(process.exitCode ?? 0);
+}
+
 function runTool(
   path: string,
   toolArguments: ReadonlyArray<string>,
   nodeOptions: ReadonlyArray<string> = [],
+  environment: Readonly<Record<string, string>> = {},
 ): number {
   const result = spawnSync(process.execPath, [nodeOptions, [path], toolArguments].flat(), {
+    env: { ...process.env, ...environment },
     stdio: 'inherit',
   });
   return result.status ?? 1;

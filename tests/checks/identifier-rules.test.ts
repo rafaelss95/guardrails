@@ -34,3 +34,13 @@ test('an id is the skip target or the target of a reference', () => {
     'style.css selects #loose',
   ]);
 });
+
+test('a markup file gives an id once', () => {
+  const sourceTexts = [
+    {
+      filePath: 'form.astro',
+      text: '<label for="email"></label><input id="email"><p id="email"></p>\n',
+    },
+  ];
+  expect(identifierProblems(sourceTexts)).toEqual(['form.astro gives email an id more than once']);
+});

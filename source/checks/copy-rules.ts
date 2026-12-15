@@ -1,8 +1,10 @@
 import { parse } from '@astrojs/compiler-rs';
 import typescript from 'typescript';
+import type { AstroNode } from '#source/checks/astro-tree';
 import type { SourceText } from '#source/checks/files';
 import type { Configuration } from '#source/configuration';
 import { templateText } from '#source/checks/astro-sections';
+import { isAstroNode, stringProperty } from '#source/checks/astro-tree';
 import { isAstroFile, isCopyFile, isScriptFile, relativePath } from '#source/checks/file-kinds';
 import { parsedSource, scriptTexts } from '#source/checks/syntax-tree';
 import { configuration } from '#source/configuration';
@@ -135,22 +137,13 @@ function compositionProblems(
 }
 
 function copyTextKeys(text: string): ReadonlyArray<string> {
-  const source = parsedSource('copy.ts', text);
   const keys: string[] = [];
-  const visit = (node: typescript.Node): void => {
-    const textObject = textObjectLiteral(node);
-    if (textObject == null) {
-      typescript.forEachChild(node, visit);
-      return;
+  for (const property of textProperties(text)) {
+    if (property.name == null) {
+      continue;
     }
-    for (const property of textObject.properties) {
-      if (property.name == null) {
-        continue;
-      }
-      keys.push(propertyNameText(property.name));
-    }
-  };
-  visit(source);
+    keys.push(propertyNameText(property.name));
+  }
   return keys;
 }
 
@@ -191,10 +184,6 @@ function hasScriptCopyText(
   );
 }
 
-function isAstroNode(value: unknown): value is AstroNode {
-  return typeof value === 'object' && value != null;
-}
-
 function isCopyConsumer(root: string, filePath: string): boolean {
   const path = relativePath(root, filePath);
   return (
@@ -225,26 +214,17 @@ function isQuotedKey(text: string, key: string): boolean {
 }
 
 function placeholderKeys(text: string): ReadonlyArray<string> {
-  const source = parsedSource('copy.ts', text);
   const keys: string[] = [];
-  const visit = (node: typescript.Node): void => {
-    const textObject = textObjectLiteral(node);
-    if (textObject == null) {
-      typescript.forEachChild(node, visit);
-      return;
+  for (const property of textProperties(text)) {
+    if (
+      !typescript.isPropertyAssignment(property) ||
+      !typescript.isStringLiteralLike(property.initializer) ||
+      !placeholderPattern.test(property.initializer.text)
+    ) {
+      continue;
     }
-    for (const property of textObject.properties) {
-      if (
-        !typescript.isPropertyAssignment(property) ||
-        !typescript.isStringLiteralLike(property.initializer) ||
-        !placeholderPattern.test(property.initializer.text)
-      ) {
-        continue;
-      }
-      keys.push(propertyNameText(property.name));
-    }
-  };
-  visit(source);
+    keys.push(propertyNameText(property.name));
+  }
   return keys;
 }
 
@@ -307,12 +287,18 @@ function isPlusOperand(node: typescript.Node): boolean {
   );
 }
 
-function stringProperty(value: unknown, property: string): string | null {
-  if (!isAstroNode(value)) {
-    return null;
-  }
-  const result = value[property];
-  return typeof result === 'string' ? result : null;
+function textProperties(text: string): ReadonlyArray<typescript.ObjectLiteralElementLike> {
+  const properties: typescript.ObjectLiteralElementLike[] = [];
+  const visit = (node: typescript.Node): void => {
+    const textObject = textObjectLiteral(node);
+    if (textObject == null) {
+      typescript.forEachChild(node, visit);
+      return;
+    }
+    properties.push(...textObject.properties);
+  };
+  visit(parsedSource('copy.ts', text));
+  return properties;
 }
 
 function textObjectLiteral(node: typescript.Node): typescript.ObjectLiteralExpression | null {
@@ -325,8 +311,6 @@ function textObjectLiteral(node: typescript.Node): typescript.ObjectLiteralExpre
   }
   return typescript.isObjectLiteralExpression(initializer) ? initializer : null;
 }
-
-type AstroNode = Record<string, unknown>;
 
 type CopyNames = {
   copyPath: string;

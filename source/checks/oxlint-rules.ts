@@ -1,6 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import type { JsonRecord } from '#source/json-values';
 import { formatList } from '#source/checks/format-list';
+import { isRecord } from '#source/json-values';
 
 const LINT_EXCEPTIONS_PATH = 'docs/lint-exceptions.md';
 const OXLINT_CONFIGURATION_PATH = '.oxlintrc.json';
@@ -107,10 +109,6 @@ function isOff(value: unknown): boolean {
   return severity === 'off';
 }
 
-function isRecord(value: unknown): value is JsonRecord {
-  return typeof value === 'object' && value != null && !Array.isArray(value);
-}
-
 function isSameNumberList(values: unknown, expected: ReadonlyArray<number>): boolean {
   if (!Array.isArray(values) || values.length !== expected.length) {
     return false;
@@ -211,5 +209,3 @@ function pluginProblems(plugins: unknown): ReadonlyArray<string> {
 function recordOrEmpty(value: unknown): JsonRecord {
   return isRecord(value) ? value : {};
 }
-
-type JsonRecord = Record<string, unknown>;

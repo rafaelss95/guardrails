@@ -4,8 +4,11 @@ import typescript from 'typescript';
 import {
   isJsonFile,
   isMarkdownFile,
+  isMarkupFile,
+  isPackageJsonFile,
   isPackageLockFile,
   isScriptFile,
+  isTsxFile,
   isTypeScriptSourceFile,
   relativePath,
 } from '#source/checks/file-kinds';
@@ -13,6 +16,8 @@ import { listFiles } from '#source/checks/files';
 import { parsedSource } from '#source/checks/syntax-tree';
 
 const LIST_MARKER_LENGTH = 2;
+const checkScriptPattern = /"check":\s*"([^"]+)"/u;
+const classAttributePattern = /(?<![\w:-])(?:class|className)=(?:"([^"{}]*)"|'([^'{}]*)')/gu;
 const minimumSortableCount = 2;
 const sortMarkerPattern = /<!-- sort:([a-z0-9-]+) -->/gu;
 const sortableLiteralPattern = /^[a-z0-9.*/_-]+$/u;
@@ -33,6 +38,30 @@ export function checkSorted(root: string): ReadonlyArray<string> {
   return problems;
 }
 
+function checkScriptProblems(filePath: string, text: string): ReadonlyArray<string> {
+  const [, script = ''] = checkScriptPattern.exec(text) ?? [];
+  const steps = script.split(' && ');
+  return isSorted(steps) ? [] : [`${filePath} check runs ${steps.join(', ')} out of order`];
+}
+
+function classNameProblems(filePath: string, text: string): ReadonlyArray<string> {
+  const problems: string[] = [];
+  for (const match of text.matchAll(classAttributePattern)) {
+    const [, doubleQuoted, singleQuoted] = match;
+    const classes = (doubleQuoted ?? singleQuoted ?? '')
+      .split(/\s+/u)
+      .filter((name) => name.length > 0);
+    if (isSorted(classes)) {
+      continue;
+    }
+    const lineNumber = text.slice(0, match.index).split('\n').length;
+    problems.push(
+      `${filePath}:${String(lineNumber)} class names are not sorted: ${classes.join(' ')}`,
+    );
+  }
+  return problems;
+}
+
 function enumMemberProblems(
   filePath: string,
   declaration: typescript.EnumDeclaration,
@@ -49,18 +78,29 @@ function fileProblems(root: string, filePath: string): ReadonlyArray<string> {
   if (path === '.gitignore') {
     return gitignoreProblems(readFileSync(filePath, 'utf8'));
   }
+  if (isPackageJsonFile(filePath)) {
+    return [
+      jsonFileProblems(filePath),
+      checkScriptProblems(path, readFileSync(filePath, 'utf8')),
+    ].flat();
+  }
   if (isJsonFile(filePath) && !isPackageLockFile(filePath)) {
     return jsonFileProblems(filePath);
   }
   if (isMarkdownFile(filePath)) {
     return markedListProblems(path, readFileSync(filePath, 'utf8'));
   }
+  if (isMarkupFile(filePath)) {
+    return classNameProblems(path, readFileSync(filePath, 'utf8'));
+  }
   if (!isScriptFile(filePath)) {
     return [];
   }
-  const source = parsedSource(filePath, readFileSync(filePath, 'utf8'));
+  const text = readFileSync(filePath, 'utf8');
+  const source = parsedSource(filePath, text);
   const [rootName = ''] = path.split('/');
   return [
+    isTsxFile(filePath) ? classNameProblems(path, text) : [],
     isTypeScriptSourceFile(filePath) ? structureProblems(filePath, source) : [],
     sortedLiteralRootNames.has(rootName) ? literalListProblems(filePath, source) : [],
   ].flat();

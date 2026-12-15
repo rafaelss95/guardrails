@@ -4,8 +4,11 @@
   },
   "dependencies": {
     "@astrojs/compiler-rs": "0.5.3",
+    "jscpd": "5.4.3",
+    "knip": "6.52.0",
     "oxfmt": "0.81.0",
     "oxlint": "1.96.0",
+    "oxlint-tsgolint": "7.0.2009",
     "postcss": "8.5.34",
     "postcss-html": "2.0.1",
     "postcss-selector-parser": "7.2.1",
@@ -69,7 +72,7 @@
     ]
   },
   "scripts": {
-    "check": "pnpm run typecheck && node bin/toolkit.js check && pnpm run test",
+    "check": "node bin/toolkit.js check && pnpm run test && pnpm run typecheck",
     "format": "node bin/toolkit.js format",
     "format:check": "node bin/toolkit.js format --check",
     "test": "vitest run --coverage",

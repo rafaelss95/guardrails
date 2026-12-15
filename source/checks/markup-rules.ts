@@ -1,9 +1,11 @@
 import { parse } from '@astrojs/compiler-rs';
+import type { AstroNode } from '#source/checks/astro-tree';
 import {
   hasUnclosedFrontmatter,
   templateText,
   withoutEmbeddedBlocks,
 } from '#source/checks/astro-sections';
+import { isAstroNode, nodeProperty, nodeType, stringProperty } from '#source/checks/astro-tree';
 import { isAstroFile, isCopyFile, isMarkupFile } from '#source/checks/file-kinds';
 import { configuration } from '#source/configuration';
 
@@ -119,7 +121,7 @@ function hasVisibleCopyNode(value: unknown): boolean {
   if (!isAstroNode(value)) {
     return false;
   }
-  switch (stringProperty(value, 'type')) {
+  switch (nodeType(value)) {
     case 'JSXElement':
       return hasVisibleElementCopy(value);
     case 'JSXExpressionContainer':
@@ -141,15 +143,11 @@ function hasVisibleElementCopy(element: AstroNode): boolean {
   return hasVisibleAttribute(openingElement?.attributes) || hasVisibleCopyNode(element.children);
 }
 
-function isAstroNode(value: unknown): value is AstroNode {
-  return typeof value === 'object' && value != null;
-}
-
 function isVisibleStringExpression(value: unknown): boolean {
   if (!isAstroNode(value)) {
     return false;
   }
-  switch (stringProperty(value, 'type')) {
+  switch (nodeType(value)) {
     case 'JSXExpressionContainer':
       return isVisibleStringExpression(nodeProperty(value, 'expression'));
     case 'Literal':
@@ -164,21 +162,3 @@ function isVisibleStringExpression(value: unknown): boolean {
   }
   return false;
 }
-
-function nodeProperty(value: unknown, property: string): AstroNode | null {
-  if (!isAstroNode(value)) {
-    return null;
-  }
-  const result = value[property];
-  return isAstroNode(result) ? result : null;
-}
-
-function stringProperty(value: unknown, property: string): string | null {
-  if (!isAstroNode(value)) {
-    return null;
-  }
-  const result = value[property];
-  return typeof result === 'string' ? result : null;
-}
-
-type AstroNode = Record<string, unknown>;
