@@ -77,7 +77,10 @@ function fileProblems(root: string, filePath: string): ReadonlyArray<string> {
     return gitignoreProblems(readFileSync(filePath, 'utf8'));
   }
   if (isPackageJsonFile(filePath)) {
-    return [jsonFileProblems(filePath), checkScriptProblems(path, readFileSync(filePath, 'utf8'))].flat();
+    return [
+      jsonFileProblems(filePath),
+      checkScriptProblems(path, readFileSync(filePath, 'utf8')),
+    ].flat();
   }
   if (isJsonFile(filePath) && !isPackageLockFile(filePath)) {
     return jsonFileProblems(filePath);

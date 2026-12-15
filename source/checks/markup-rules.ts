@@ -1,10 +1,10 @@
 import { parse } from '@astrojs/compiler-rs';
+import type { AstroNode } from '#source/checks/astro-tree';
 import {
   hasUnclosedFrontmatter,
   templateText,
   withoutEmbeddedBlocks,
 } from '#source/checks/astro-sections';
-import type { AstroNode } from '#source/checks/astro-tree';
 import { isAstroNode, nodeProperty, stringProperty } from '#source/checks/astro-tree';
 import { isAstroFile, isCopyFile, isMarkupFile } from '#source/checks/file-kinds';
 import { configuration } from '#source/configuration';
@@ -162,4 +162,3 @@ function isVisibleStringExpression(value: unknown): boolean {
   }
   return false;
 }
-

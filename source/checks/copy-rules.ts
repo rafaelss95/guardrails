@@ -1,10 +1,10 @@
 import { parse } from '@astrojs/compiler-rs';
 import typescript from 'typescript';
 import type { AstroNode } from '#source/checks/astro-tree';
-import { isAstroNode, stringProperty } from '#source/checks/astro-tree';
 import type { SourceText } from '#source/checks/files';
 import type { Configuration } from '#source/configuration';
 import { templateText } from '#source/checks/astro-sections';
+import { isAstroNode, stringProperty } from '#source/checks/astro-tree';
 import { isAstroFile, isCopyFile, isScriptFile, relativePath } from '#source/checks/file-kinds';
 import { parsedSource, scriptTexts } from '#source/checks/syntax-tree';
 import { configuration } from '#source/configuration';
