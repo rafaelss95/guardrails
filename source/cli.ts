@@ -12,11 +12,13 @@ export enum Command {
   ASSET_USAGE = 'asset-usage',
   BUILT_ASSETS = 'built-assets',
   CHECK = 'check',
+  COMMIT_MESSAGE = 'commit-message',
   COMMIT_TITLE = 'commit-title',
   FORMAT = 'format',
   LIGHTHOUSE = 'lighthouse',
   LINE_ENDINGS = 'line-endings',
   LINT = 'lint',
+  PULL_REQUEST = 'pull-request',
   SORTED = 'sorted',
   SOURCE = 'source',
   STYLES = 'styles',
@@ -51,6 +53,9 @@ async function run(current: Command): Promise<number> {
       return Number(process.exitCode ?? 0);
     case Command.CHECK:
       return runChecks();
+    case Command.COMMIT_MESSAGE:
+      await import('#source/commands/clean-commit-message');
+      return Number(process.exitCode ?? 0);
     case Command.COMMIT_TITLE:
       await import('#source/commands/check-commit-message');
       return Number(process.exitCode ?? 0);
@@ -64,6 +69,9 @@ async function run(current: Command): Promise<number> {
       return Number(process.exitCode ?? 0);
     case Command.LINT:
       return runTool(packageBinary('oxlint', 'bin/oxlint'), commandArguments);
+    case Command.PULL_REQUEST:
+      await import('#source/commands/clean-pull-request');
+      return Number(process.exitCode ?? 0);
     case Command.SORTED:
       await import('#source/commands/check-sorted');
       return Number(process.exitCode ?? 0);

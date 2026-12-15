@@ -8,11 +8,13 @@
 
 - `toolkit asset-usage` fails on a file in `public` or `src/assets` that the site does not use
 - `toolkit built-assets`, after the build, fails on an image in `src/assets` that no built page shows, such as an image imported into a list that no section reads
+- `toolkit commit-message <file>` removes the lines that credit a coding tool from a commit message
 - `toolkit commit-title` checks that `COMMIT_TITLE` is a Conventional Commit
 - `toolkit format --check` runs oxfmt, the Astro formatter, and the blank line check for function bodies
 - `toolkit lighthouse`, after the build, runs Lighthouse on the phone and desktop presets
 - `toolkit line-endings` checks that tracked text files use LF and end with a newline
 - `toolkit lint` runs oxlint with the correctness, suspicious, perf, pedantic, and style categories
+- `toolkit pull-request`, in CI, removes those lines from the pull request description and fails while a commit still carries them
 - `toolkit sorted` checks JSON keys, enum members, type fields, type aliases, constant lists, `.gitignore`, and the marked lists in Markdown files
 - `toolkit source` checks TypeScript, markup, CSS, names, language, visitor copy, dependency pins, and the oxlint configuration
 - `toolkit styles` runs Stylelint with the project plugins
@@ -37,7 +39,7 @@ A test proves a condition, never a delay. `source/checks/flaky-test-rules.ts` fa
 
 ## CI
 
-CI skips a draft pull request. A workflow that listens to `pull_request` uses `opened`, `synchronize`, `reopened`, and `ready_for_review`, and each job checks `github.event.pull_request.draft == false`. `.github/workflows/secrets.yml` scans every commit of the Git history with gitleaks and prints each finding redacted. A project calls it as a reusable workflow, and this repository calls it from its own CI.
+CI skips a draft pull request. A workflow that listens to `pull_request` uses `opened`, `synchronize`, `reopened`, and `ready_for_review`, and each job checks `github.event.pull_request.draft == false`. `.github/workflows/secrets.yml` scans every commit of the Git history with gitleaks and prints each finding redacted. A project calls it as a reusable workflow, and this repository calls it from its own CI. `.github/workflows/tool-attribution.yml` runs `toolkit pull-request` on every pull request, also as a reusable workflow.
 
 ## What each check enforces
 
