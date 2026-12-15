@@ -63,7 +63,12 @@ async function run(current: Command): Promise<number> {
       await import('#source/commands/check-line-endings');
       return Number(process.exitCode ?? 0);
     case Command.LINT:
-      return runTool(packageBinary('oxlint', 'bin/oxlint'), commandArguments);
+      return runTool(
+        packageBinary('oxlint', 'bin/oxlint'),
+        [['--type-aware'], commandArguments].flat(),
+        [],
+        { OXLINT_TSGOLINT_PATH: packageBinary('oxlint-tsgolint', 'bin/tsgolint.js') },
+      );
     case Command.SORTED:
       await import('#source/commands/check-sorted');
       return Number(process.exitCode ?? 0);
@@ -100,8 +105,10 @@ function runTool(
   path: string,
   toolArguments: ReadonlyArray<string>,
   nodeOptions: ReadonlyArray<string> = [],
+  environment: Readonly<Record<string, string>> = {},
 ): number {
   const result = spawnSync(process.execPath, [nodeOptions, [path], toolArguments].flat(), {
+    env: { ...process.env, ...environment },
     stdio: 'inherit',
   });
   return result.status ?? 1;
