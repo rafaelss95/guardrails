@@ -18,12 +18,7 @@ npm works the same way: `npm install --save-dev --save-exact github:rafaelss95/g
 - `guardrails.config.json`, optional, changes the defaults of the project rules:
 
 ```json
-{
-  "copyFile": "source/copy.ts",
-  "copyObjects": ["copy"],
-  "hexColorIgnoredFolders": [],
-  "numbersFile": "source/numbers.ts"
-}
+{ "copyFile": "source/copy.ts", "copyObjects": ["copy"], "hexColorIgnoredFolders": [] }
 ```
 
 ## Commands

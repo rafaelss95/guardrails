@@ -1,7 +1,5 @@
 import typescript from 'typescript';
-import type { Configuration } from '#source/configuration';
 import { isCopyFile } from '#source/checks/file-kinds';
-import { configuration } from '#source/configuration';
 
 const numberPattern = /\d+(?:[.,:/]\d+)*/gu;
 const allowedAfterPattern = /^(?:[ºª]|%)/u;
@@ -11,7 +9,6 @@ const WHOLE_PERCENT_TEXT = '100';
 export function copyNumberProblems(
   filePath: string,
   source: typescript.SourceFile,
-  { numbersFile }: Configuration = configuration(),
 ): ReadonlyArray<string> {
   if (!isCopyFile(filePath)) {
     return [];
@@ -28,7 +25,7 @@ export function copyNumberProblems(
       }
       const { line } = source.getLineAndCharacterOfPosition(node.getStart(source));
       problems.push(
-        `${filePath}:${String(line + 1)} writes the number ${number} in the copy, take it as a parameter and pass the constant from ${numbersFile}`,
+        `${filePath}:${String(line + 1)} writes the number ${number} in the copy, take it as a parameter so the caller passes the number from the module that owns it`,
       );
     }
     typescript.forEachChild(node, visit);

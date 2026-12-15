@@ -6,7 +6,6 @@ const defaults: Configuration = {
   copyFile: 'source/copy.ts',
   copyObjects: ['copy'],
   hexColorIgnoredFolders: [],
-  numbersFile: 'source/numbers.ts',
 };
 let loadedConfiguration: Configuration | null = null;
 
@@ -34,5 +33,4 @@ export type Configuration = {
   copyFile: string;
   copyObjects: ReadonlyArray<string>;
   hexColorIgnoredFolders: ReadonlyArray<string>;
-  numbersFile: string;
 };

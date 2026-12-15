@@ -18,7 +18,7 @@ Do not use an em dash in prose. Do not use a semicolon in prose. Do not use bold
 
 `source/copy.ts` exports `copy`. Visible text lives in `copy.text` under English camelCase keys. Every key is used somewhere, either as `copy.text.key` or as a quoted key in a static map. Markup and scripts read `copy.text` instead of writing literal text.
 
-Do not concatenate or interpolate copy text. A text that needs a value is a parameterized key with placeholders such as `{count}`.
+Do not concatenate or interpolate copy text. A text that needs a value is a function exported by `source/copy.ts` that takes the value as a typed parameter, such as `coverLead(drawingCount)`. Texts in `copy.text` and `bookCopy.text` have no placeholders. A function that takes a count writes it with `countedText` or `countForm` from `source/counted-text.ts`, so the noun and every word that agrees with it take the singular for one, as in `countedText(drawingCount, 'desenho', 'desenhos')`. The copy writes no number either. A number in a text, such as an age, a number of days, a paper weight, or a date, is a parameter, and the caller passes it from the module that owns it, so the same number never drifts between two texts or between a text and the code. A paper size such as A4, an article of law, an ordinal, and 100% stay as written. A function whose count can be zero returns its own text for zero, such as `if (drawingCount === 0) { return 'Nenhum desenho pintado'; }`, so the empty case reads as a sentence and not as a number.
 
 Copy has no emoji or icon characters. An icon is an SVG component. The legal marks © and ® are text, not icons, so they are allowed.
 
@@ -41,6 +41,8 @@ Use `type`, not `interface`. Name every object type with a `type` alias. Do not 
 Use an `enum` for a fixed set of values. Do not use a union of literals. Enum members are uppercase.
 
 Declare type aliases at the end of the file, in alphabetical order, after classes and errors. Sort enum members, the fields of a `type` alias, and object keys.
+
+A constant never only renames an import or a module constant: read the original name instead. A copy of a variable that changes, taken to compare later, is not a rename.
 
 Use `switch` instead of a chain of `if` tests on one value. Sort its cases alphabetically and do not add a `default`. A case has no braces, unless it declares a variable and needs its own block. Sequential `if` tests that exclude each other on the same value use `else if`, after any leading guard that returns, throws, continues, or breaks.
 
