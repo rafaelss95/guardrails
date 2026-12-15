@@ -10,7 +10,10 @@ import { cssProblems } from '#source/checks/css-rules';
 import { cssSpacingProblems } from '#source/checks/css-spacing-rules';
 import { cssDepthProblems } from '#source/checks/depth-rules';
 import { globalProblems } from '#source/checks/global-rules';
+import { hoverMoveProblems } from '#source/checks/hover-move-rules';
 import { marginProblems } from '#source/checks/margin-rules';
+import { reducedMotionProblems } from '#source/checks/motion-rules';
+import { pressProblems } from '#source/checks/press-rules';
 import { ruleOrderProblems } from '#source/checks/rule-order-rules';
 
 const PLUGIN_NAMESPACE = 'toolkit';
@@ -23,8 +26,11 @@ const styleChecks = [
   { check: customPropertyOrderProblems, name: 'custom-property-order' },
   { check: cssDepthProblems, name: 'depth' },
   { check: globalProblems, name: 'global-escape' },
+  { check: hoverMoveProblems, name: 'hover-move' },
   { check: marginProblems, name: 'margin' },
+  { check: pressProblems, name: 'press' },
   { check: propertyOrderProblems, name: 'property-order' },
+  { check: reducedMotionProblems, name: 'reduced-motion' },
   { check: ruleOrderProblems, name: 'rule-order' },
   { check: cssSpacingProblems, name: 'rule-spacing' },
   { check: overrideProblems, name: 'unique-declaration' },
