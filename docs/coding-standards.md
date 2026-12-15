@@ -179,7 +179,7 @@ A test may read `getAnimations()`, `getComputedStyle()`, `scrollWidth`, `clientW
 
 ## Verification
 
-Run the project check, which includes `guardrails check`, before handing off a change. When the page changes, also build it and run the browser tests, and update the screenshots only for an intended visual change. For a reported UI regression, add a browser test that reproduces the behavior.
+Run the project check, which includes `toolkit check`, before handing off a change. When the page changes, also build it and run the browser tests, and update the screenshots only for an intended visual change. For a reported UI regression, add a browser test that reproduces the behavior.
 
 After changing visible layout or interaction, inspect the affected page in a browser at the relevant viewport and theme. Check both themes when the changed styles are shared. Review the browser console and the final diff. If a browser check cannot run, report the blocker and do not claim visual verification.
 

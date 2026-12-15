@@ -110,7 +110,5 @@ function runTool(
 const current = commandFrom(command);
 process.exitCode =
   current == null
-    ? reportProblems([
-        `guardrails needs one of these commands: ${Object.values(Command).join(', ')}`,
-      ])
+    ? reportProblems([`toolkit needs one of these commands: ${Object.values(Command).join(', ')}`])
     : await run(current);

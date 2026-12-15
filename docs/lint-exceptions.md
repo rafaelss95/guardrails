@@ -1,6 +1,6 @@
 # Lint exceptions
 
-`.oxlintrc.json` is plain JSON without comments. Every rule set to `off` has a row in this table, and every row names a rule that is `off`. `guardrails source` fails when the two drift apart.
+`.oxlintrc.json` is plain JSON without comments. Every rule set to `off` has a row in this table, and every row names a rule that is `off`. `toolkit source` fails when the two drift apart.
 
 A rule turned off inside an `overrides` entry needs a row too, and its reason names the files the override covers.
 
@@ -56,7 +56,7 @@ Remove the row in the same change that turns the rule back on.
 <!-- sort:stylelint-exceptions -->
 
 - `declaration-no-important` is off for `src/styles/reset.css`, where `[hidden]` must win over any display a class sets.
-- `no-descending-specificity` is off, because rules are alphabetical and `guardrails/unique-declaration` already keeps two rules from setting the same property on one element.
+- `no-descending-specificity` is off, because rules are alphabetical and `toolkit/unique-declaration` already keeps two rules from setting the same property on one element.
 - `property-no-vendor-prefix` allows `-webkit-text-size-adjust`, which Safari on iPhone still needs.
 - `selector-no-qualifying-type` allows a type with an attribute, as in `a[href]`.
 - `value-keyword-case` skips the font stack tokens, whose family names keep their capitals.

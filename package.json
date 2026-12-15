@@ -1,6 +1,6 @@
 {
   "bin": {
-    "guardrails": "./bin/guardrails.js"
+    "toolkit": "./bin/toolkit.js"
   },
   "dependencies": {
     "@astrojs/compiler-rs": "0.5.3",
@@ -49,7 +49,7 @@
     "#tests/*": "./tests/*"
   },
   "license": "MIT",
-  "name": "@rafaelss95/guardrails",
+  "name": "@rafaelss95/toolkit",
   "packageManager": "pnpm@10.28.0",
   "peerDependencies": {
     "@playwright/test": ">=1.66.0",
@@ -69,9 +69,9 @@
     ]
   },
   "scripts": {
-    "check": "pnpm run typecheck && node bin/guardrails.js check && pnpm run test",
-    "format": "node bin/guardrails.js format",
-    "format:check": "node bin/guardrails.js format --check",
+    "check": "pnpm run typecheck && node bin/toolkit.js check && pnpm run test",
+    "format": "node bin/toolkit.js format",
+    "format:check": "node bin/toolkit.js format --check",
     "test": "vitest run --coverage",
     "typecheck": "tsc --noEmit"
   },

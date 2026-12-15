@@ -13,10 +13,10 @@ import { globalProblems } from '#source/checks/global-rules';
 import { marginProblems } from '#source/checks/margin-rules';
 import { ruleOrderProblems } from '#source/checks/rule-order-rules';
 
-const PLUGIN_NAMESPACE = 'guardrails';
+const PLUGIN_NAMESPACE = 'toolkit';
 const PROBLEM_END_COLUMN_NUMBER = 2;
 const RULE_DOCUMENTATION_URL =
-  'https://github.com/rafaelss95/guardrails/blob/main/docs/coding-standards.md#style-sheets';
+  'https://github.com/rafaelss95/toolkit/blob/main/docs/coding-standards.md#style-sheets';
 const styleChecks = [
   { check: breakpointProblems, name: 'breakpoint' },
   { check: componentClassProblems, name: 'component-class' },

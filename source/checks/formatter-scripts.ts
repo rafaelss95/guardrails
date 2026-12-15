@@ -1,8 +1,8 @@
-const guardrailsFormatCheckPattern = /\bguardrails(?:\.js)? format --check\b/u;
+const toolkitFormatCheckPattern = /\btoolkit(?:\.js)? format --check\b/u;
 
 export function isFormatterChecked(packageText: string, script: string): boolean {
   return (
-    guardrailsFormatCheckPattern.test(packageText) ||
+    toolkitFormatCheckPattern.test(packageText) ||
     (packageText.includes(script) && packageText.includes('--check'))
   );
 }

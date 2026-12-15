@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const CONFIGURATION_FILE_NAME = 'guardrails.config.json';
+const CONFIGURATION_FILE_NAME = 'toolkit.config.json';
 const defaults: Configuration = {
   copyFile: 'source/copy.ts',
   copyObjects: ['copy'],
