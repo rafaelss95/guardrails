@@ -40,6 +40,8 @@ const forbiddenWords = new Set<string>([
   'tip',
   'tmp',
   'val',
+  'wa',
+  'wpp',
 ]);
 const hexPiecePattern = /^(?=.*\d)[0-9a-f]{3,8}$/iu;
 const webStandardNames = new Set<string>(['img', 'img-src', 'nav']);
