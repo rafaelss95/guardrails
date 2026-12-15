@@ -83,6 +83,26 @@ export function skipGap(text: string, index: number, end: number): number {
   return cursor;
 }
 
+export function splitTopLevel(text: string): ReadonlyArray<string> {
+  const parts: string[] = [];
+  let buffer = '';
+  let depth = 0;
+  for (const character of text) {
+    if (character === '(') {
+      depth += 1;
+    } else if (character === ')') {
+      depth -= 1;
+    } else if (character === ',' && depth === 0) {
+      parts.push(buffer);
+      buffer = '';
+      continue;
+    }
+    buffer += character;
+  }
+  parts.push(buffer);
+  return parts.filter((part) => part.trim().length > 0);
+}
+
 export function withoutComments(text: string): string {
   return text.replaceAll(/\/\*[\s\S]*?\*\//gu, ' ');
 }

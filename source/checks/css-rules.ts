@@ -1,4 +1,4 @@
-import { blankedStrings, withoutComments } from '#source/checks/css-text';
+import { blankedStrings, splitTopLevel, withoutComments } from '#source/checks/css-text';
 
 enum FrameKind {
   CONDITIONAL = 'conditional',
@@ -417,26 +417,6 @@ function splitCompounds(selector: string): ReadonlyArray<string> {
   }
   parts.push(buffer.trim());
   return parts.filter((part) => part.length > 0);
-}
-
-function splitTopLevel(text: string): ReadonlyArray<string> {
-  const parts: string[] = [];
-  let buffer = '';
-  let depth = 0;
-  for (const character of text) {
-    if (character === '(') {
-      depth += 1;
-    } else if (character === ')') {
-      depth -= 1;
-    } else if (character === ',' && depth === 0) {
-      parts.push(buffer);
-      buffer = '';
-      continue;
-    }
-    buffer += character;
-  }
-  parts.push(buffer);
-  return parts.filter((part) => part.trim().length > 0);
 }
 
 type CompoundStep = { hasAnchor: boolean; index: number };
