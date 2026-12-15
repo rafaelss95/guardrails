@@ -16,7 +16,7 @@ export function configuration(): Configuration {
   return loadedConfiguration;
 }
 
-export function configurationAt(root: string): Configuration {
+function configurationAt(root: string): Configuration {
   const path = join(root, CONFIGURATION_FILE_NAME);
   if (!existsSync(path)) {
     return defaults;

@@ -45,7 +45,7 @@ export const stylelintPluginRules: Readonly<Record<string, true>> = Object.fromE
   styleChecks.map(({ name }) => [pluginRuleName(name), true]),
 );
 
-export function pluginRuleName(name: string): string {
+function pluginRuleName(name: string): string {
   return `${PLUGIN_NAMESPACE}/${name}`;
 }
 
