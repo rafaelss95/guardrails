@@ -1,4 +1,4 @@
-import { isLanguageCheckedFile, normalizedPath } from '#source/checks/file-kinds';
+import { isLanguageCheckedFile, isMarkdownFile, normalizedPath } from '#source/checks/file-kinds';
 
 const preferredWords = new Map<string, string>([
   ['aparelho', 'dispositivo'],
@@ -9,6 +9,7 @@ const wordPattern = /[a-zà-ÿ]+/gu;
 export function vocabularyProblems(filePath: string, text: string): ReadonlyArray<string> {
   if (
     !isLanguageCheckedFile(filePath) ||
+    isMarkdownFile(filePath) ||
     normalizedPath(filePath).endsWith('source/checks/vocabulary-rules.ts')
   ) {
     return [];

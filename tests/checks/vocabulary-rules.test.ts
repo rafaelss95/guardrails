@@ -12,5 +12,6 @@ test('the interface says dispositivo', () => {
   ]);
   expect(vocabularyProblems('source/copy.ts', "export const a = 'dispositivo';\n")).toEqual([]);
   expect(vocabularyProblems('source/checks/vocabulary-rules.ts', device)).toEqual([]);
+  expect(vocabularyProblems('docs/coding-standards.md', device)).toEqual([]);
   expect(vocabularyProblems('image.png', device)).toEqual([]);
 });
