@@ -95,10 +95,10 @@ function nameProblems(filePath: string, name: string): ReadonlyArray<string> {
     return [`${filePath} names the quantity ${name} after its value`];
   }
   const unit = unitWord(words);
-  if (words.some((word) => timeWords.has(word)) && !timeUnitWords.has(unit)) {
+  if (words.some((word) => timeWords.has(word)) && (unit == null || !timeUnitWords.has(unit))) {
     return [`${filePath} quantity ${name} does not name its time unit`];
   }
-  if (words.some((word) => lengthWords.has(word)) && !lengthUnitWords.has(unit)) {
+  if (words.some((word) => lengthWords.has(word)) && (unit == null || !lengthUnitWords.has(unit))) {
     return [`${filePath} quantity ${name} does not name its unit`];
   }
   return [];
@@ -125,10 +125,10 @@ function numericConstantName(node: typescript.Node): string | null {
   return node.name.text;
 }
 
-function unitWord(words: ReadonlyArray<string>): string {
+function unitWord(words: ReadonlyArray<string>): string | null {
   const unitIndex = words.lastIndexOf('in') + 1;
   if (unitIndex === 0) {
-    return '';
+    return null;
   }
-  return words[unitIndex] ?? '';
+  return words[unitIndex] ?? null;
 }

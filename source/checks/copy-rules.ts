@@ -98,15 +98,19 @@ function astroCompositionLineNumbers(
   return lineNumbers;
 }
 
-function astroMemberPath(value: unknown): string {
+function astroMemberPath(value: unknown): string | null {
   if (!isAstroNode(value)) {
-    return '';
+    return null;
   }
   if (stringProperty(value, 'type') === 'Identifier') {
     return stringProperty(value, 'name');
   }
+  const objectPath = astroMemberPath(value.object);
   const property = stringProperty(value.property, 'name');
-  return `${astroMemberPath(value.object)}.${property}`;
+  if (objectPath == null || property == null) {
+    return null;
+  }
+  return `${objectPath}.${property}`;
 }
 
 function compositionProblems(
@@ -157,9 +161,11 @@ function hasAstroCopyText(value: unknown, textPrefixes: ReadonlyArray<string>): 
   if (!isAstroNode(value)) {
     return false;
   }
+  const memberPath = astroMemberPath(value);
   if (
     stringProperty(value, 'type') === 'MemberExpression' &&
-    isCopyTextPath(astroMemberPath(value), textPrefixes)
+    memberPath != null &&
+    isCopyTextPath(memberPath, textPrefixes)
   ) {
     return true;
   }
@@ -206,7 +212,7 @@ function isEmbeddedBlock(value: AstroNode): boolean {
   if (stringProperty(value, 'type') !== 'JSXElement' || !isAstroNode(value.openingElement)) {
     return false;
   }
-  const name = stringProperty(value.openingElement.name, 'name').toLowerCase();
+  const name = stringProperty(value.openingElement.name, 'name')?.toLowerCase();
   return name === 'script' || name === 'style';
 }
 
@@ -301,12 +307,12 @@ function isPlusOperand(node: typescript.Node): boolean {
   );
 }
 
-function stringProperty(value: unknown, property: string): string {
+function stringProperty(value: unknown, property: string): string | null {
   if (!isAstroNode(value)) {
-    return '';
+    return null;
   }
   const result = value[property];
-  return typeof result === 'string' ? result : '';
+  return typeof result === 'string' ? result : null;
 }
 
 function textObjectLiteral(node: typescript.Node): typescript.ObjectLiteralExpression | null {

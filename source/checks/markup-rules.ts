@@ -91,13 +91,17 @@ function hasUndescribedDisabledControl(markup: string): boolean {
   return false;
 }
 
+function hasLetters(text: string | null): boolean {
+  return text != null && letterPattern.test(text);
+}
+
 function hasVisibleAttribute(value: unknown): boolean {
   if (!Array.isArray(value)) {
     return false;
   }
   return value.some((attribute) => {
-    const name = stringProperty(nodeProperty(attribute, 'name'), 'name').toLowerCase();
-    if (name.startsWith('data-')) {
+    const name = stringProperty(nodeProperty(attribute, 'name'), 'name')?.toLowerCase();
+    if (name == null || name.startsWith('data-')) {
       return false;
     }
     const plainName = name.replaceAll('-', '');
@@ -123,14 +127,14 @@ function hasVisibleCopyNode(value: unknown): boolean {
     case 'JSXFragment':
       return hasVisibleCopyNode(value.children);
     case 'JSXText':
-      return letterPattern.test(stringProperty(value, 'value'));
+      return hasLetters(stringProperty(value, 'value'));
   }
   return false;
 }
 
 function hasVisibleElementCopy(element: AstroNode): boolean {
   const openingElement = nodeProperty(element, 'openingElement');
-  const name = stringProperty(nodeProperty(openingElement, 'name'), 'name').toLowerCase();
+  const name = stringProperty(nodeProperty(openingElement, 'name'), 'name')?.toLowerCase();
   if (name === 'script' || name === 'style') {
     return false;
   }
@@ -149,14 +153,12 @@ function isVisibleStringExpression(value: unknown): boolean {
     case 'JSXExpressionContainer':
       return isVisibleStringExpression(nodeProperty(value, 'expression'));
     case 'Literal':
-      return letterPattern.test(stringProperty(value, 'value'));
+      return hasLetters(stringProperty(value, 'value'));
     case 'TemplateLiteral': {
       const quasis = value.quasis;
       return (
         Array.isArray(quasis) &&
-        quasis.some((quasi) =>
-          letterPattern.test(stringProperty(nodeProperty(quasi, 'value'), 'cooked')),
-        )
+        quasis.some((quasi) => hasLetters(stringProperty(nodeProperty(quasi, 'value'), 'cooked')))
       );
     }
   }
@@ -171,12 +173,12 @@ function nodeProperty(value: unknown, property: string): AstroNode | null {
   return isAstroNode(result) ? result : null;
 }
 
-function stringProperty(value: unknown, property: string): string {
+function stringProperty(value: unknown, property: string): string | null {
   if (!isAstroNode(value)) {
-    return '';
+    return null;
   }
   const result = value[property];
-  return typeof result === 'string' ? result : '';
+  return typeof result === 'string' ? result : null;
 }
 
 type AstroNode = Record<string, unknown>;

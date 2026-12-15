@@ -83,11 +83,11 @@ export function languageProblems(filePath: string, text: string): ReadonlyArray<
   const portugueseWord = listedWord(scanned, portugueseWords);
   if (accentPattern.test(scanned)) {
     problems.push(`${filePath} uses Portuguese outside ${configuration().copyFile}`);
-  } else if (portugueseWord.length > 0) {
+  } else if (portugueseWord != null) {
     problems.push(`${filePath} uses the Portuguese word ${portugueseWord}`);
   }
   const britishSpelling = listedWord(scanned, britishSpellings);
-  if (britishSpelling.length > 0) {
+  if (britishSpelling != null) {
     problems.push(`${filePath} uses the British spelling ${britishSpelling}`);
   }
   return problems;
@@ -158,14 +158,14 @@ function isExempt(filePath: string): boolean {
   return isCopyFile(path) || path.endsWith('source/checks/language-rules.ts');
 }
 
-function listedWord(text: string, words: ReadonlySet<string>): string {
+function listedWord(text: string, words: ReadonlySet<string>): string | null {
   for (const [token] of text.toLowerCase().matchAll(/[a-zà-ÿ]+/gu)) {
     const plain = token.normalize('NFD').replaceAll(/\p{M}/gu, '');
     if (words.has(plain)) {
       return token;
     }
   }
-  return '';
+  return null;
 }
 
 function markdownProse(text: string): string {

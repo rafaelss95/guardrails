@@ -76,7 +76,7 @@ function hasActionEvaluate(text: string): boolean {
   for (const match of text.matchAll(/\.evaluate(?:All)?\s*\(/gu)) {
     const slice = evaluateSlice(text, match.index);
     const named = namedFunctionBody(text, slice);
-    if (!isLayoutRead(named.length > 0 ? named : slice)) {
+    if (!isLayoutRead(named ?? slice)) {
       return true;
     }
   }
@@ -90,13 +90,13 @@ function isLayoutRead(body: string): boolean {
   );
 }
 
-function namedFunctionBody(text: string, slice: string): string {
+function namedFunctionBody(text: string, slice: string): string | null {
   const [, name] =
     /\.evaluate(?:All)?\s*\(\s*(?:[A-Za-z_]\w*\.)?([A-Za-z_]\w*)\s*[,)]/u.exec(slice) ?? [];
   if (name == null) {
-    return '';
+    return null;
   }
   const start = text.indexOf(`function ${name}`);
   const open = start === -1 ? -1 : text.indexOf('{', start);
-  return open === -1 ? '' : braceBody(text, open);
+  return open === -1 ? null : braceBody(text, open);
 }
