@@ -12,7 +12,7 @@ afterEach(() => {
 });
 
 export function writeTree(files: Readonly<Record<string, string>>): string {
-  const root = mkdtempSync(join(tmpdir(), 'christmas-'));
+  const root = mkdtempSync(join(tmpdir(), 'toolkit-'));
   directories.push(root);
   for (const [path, text] of Object.entries(files)) {
     const fullPath = join(root, path);

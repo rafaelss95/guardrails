@@ -11,7 +11,7 @@ test('an internal href is root relative and a hash needs a page path or the skip
     '<a href="gifts"></a>',
     '<a href="/gifts"></a>',
     '<a href="https://example.com/#top"></a>',
-    "<a href='mailto:santa@example.com'></a>",
+    "<a href='mailto:contact@example.com'></a>",
     '<a href={url}></a>',
     '<a></a>',
     '',
