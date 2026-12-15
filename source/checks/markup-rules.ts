@@ -4,6 +4,8 @@ import {
   templateText,
   withoutEmbeddedBlocks,
 } from '#source/checks/astro-sections';
+import type { AstroNode } from '#source/checks/astro-tree';
+import { isAstroNode, nodeProperty, stringProperty } from '#source/checks/astro-tree';
 import { isAstroFile, isCopyFile, isMarkupFile } from '#source/checks/file-kinds';
 import { configuration } from '#source/configuration';
 
@@ -141,10 +143,6 @@ function hasVisibleElementCopy(element: AstroNode): boolean {
   return hasVisibleAttribute(openingElement?.attributes) || hasVisibleCopyNode(element.children);
 }
 
-function isAstroNode(value: unknown): value is AstroNode {
-  return typeof value === 'object' && value != null;
-}
-
 function isVisibleStringExpression(value: unknown): boolean {
   if (!isAstroNode(value)) {
     return false;
@@ -165,20 +163,3 @@ function isVisibleStringExpression(value: unknown): boolean {
   return false;
 }
 
-function nodeProperty(value: unknown, property: string): AstroNode | null {
-  if (!isAstroNode(value)) {
-    return null;
-  }
-  const result = value[property];
-  return isAstroNode(result) ? result : null;
-}
-
-function stringProperty(value: unknown, property: string): string | null {
-  if (!isAstroNode(value)) {
-    return null;
-  }
-  const result = value[property];
-  return typeof result === 'string' ? result : null;
-}
-
-type AstroNode = Record<string, unknown>;
