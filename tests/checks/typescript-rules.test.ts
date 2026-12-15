@@ -26,7 +26,7 @@ test('typescript uses types, enums, and no comments', () => {
   ]);
   const copy = parsedSource(
     'source/copy.ts',
-    "const view = <p title='Natal'>Feliz Natal</p>;\n",
+    "const view = <p title='Início'>Boas-vindas</p>;\n",
     typescript.ScriptKind.TSX,
   );
   expect(typescriptProblems('source/copy.ts', copy)).toEqual([]);

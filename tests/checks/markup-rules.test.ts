@@ -52,7 +52,7 @@ test('visible copy is found in attributes, expressions, and fragments', () => {
   ]);
   expect(markupProblems('e.astro', "<p class='x' data-title='Kept'>{label}</p>\n")).toEqual([]);
   expect(markupProblems('f.astro', '<p title={label} value={count}></p>\n')).toEqual([]);
-  expect(markupProblems('source/copy.ts', '<p>Feliz Natal</p>\n')).toEqual([]);
+  expect(markupProblems('source/copy.ts', '<p>Boas-vindas</p>\n')).toEqual([]);
   expect(markupProblems('g.astro', '---\nconst open = 1;\n')).toEqual([]);
   expect(markupProblems('notes.md', '<p>Snow</p>\n')).toEqual([]);
 });
