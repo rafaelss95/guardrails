@@ -15,6 +15,7 @@ import { marginProblems } from '#source/checks/margin-rules';
 import { reducedMotionProblems } from '#source/checks/motion-rules';
 import { pressProblems } from '#source/checks/press-rules';
 import { ruleOrderProblems } from '#source/checks/rule-order-rules';
+import { spacingProblems } from '#source/checks/spacing-rules';
 
 const PLUGIN_NAMESPACE = 'toolkit';
 const PROBLEM_END_COLUMN_NUMBER = 2;
@@ -33,6 +34,7 @@ const styleChecks = [
   { check: reducedMotionProblems, name: 'reduced-motion' },
   { check: ruleOrderProblems, name: 'rule-order' },
   { check: cssSpacingProblems, name: 'rule-spacing' },
+  { check: spacingProblems, name: 'spacing-token' },
   { check: overrideProblems, name: 'unique-declaration' },
   { check: cssProblems, name: 'values' },
 ] as const satisfies ReadonlyArray<StyleCheck>;

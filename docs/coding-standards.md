@@ -122,6 +122,8 @@ Use CSS custom properties for colors and fonts. A hex color lives only in a styl
 
 Space elements with `gap` on their flex or grid container, never with margins. Where the space changes between siblings, group them in a wrapper with its own `gap`. The only margins allowed are `margin-inline: auto` to center a block and the zero margin in `reset.css`. An optical nudge uses `translate` or padding, and an overlap uses relative positioning.
 
+Gaps and paddings take their size from a spacing scale: tokens named by their size in pixels and written in `rem`, such as `--space-8: 0.5rem` and `--space-16: 1rem`. A custom property that holds a gap or a padding, named with `-gap` or `-pad`, does too. A length inside a function such as `calc()`, `clamp()`, `max()`, `min()`, or `var()` measures geometry and stays as written. A percentage, or a container or viewport unit such as `cqw` or `vw`, follows its box and stays too. An offset that is not a space between things, such as the room a badge takes beside a title, gets a named custom property.
+
 Use `rem` for lengths, including borders. Do not use `px`. Use `em` only for `letter-spacing`, where the spacing follows the font size.
 
 Name breakpoints with `@custom-media` in one style sheet and use those names in `@media`. The override check reads those definitions, so it knows which breakpoints exclude each other. Do not write a raw width in a media query. Pair a breakpoint that starts at a width with one that ends there, so two queries split the widths into bands that never overlap.
