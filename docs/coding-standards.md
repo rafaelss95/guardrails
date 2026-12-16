@@ -124,7 +124,19 @@ Space elements with `gap` on their flex or grid container, never with margins. W
 
 Gaps and paddings take their size from a spacing scale: tokens named by their size in pixels and written in `rem`, such as `--space-8: 0.5rem` and `--space-16: 1rem`. A custom property that holds a gap or a padding, named with `-gap` or `-pad`, does too. A length inside a function such as `calc()`, `clamp()`, `max()`, `min()`, or `var()` measures geometry and stays as written. A percentage, or a container or viewport unit such as `cqw` or `vw`, follows its box and stays too. An offset that is not a space between things, such as the room a badge takes beside a title, gets a named custom property.
 
-Use `rem` for lengths, including borders. Do not use `px`. Use `em` only for `letter-spacing`, where the spacing follows the font size.
+Corner radii take a token named by the size in pixels, such as `--radius-8` or `--radius-16`, or a named token such as `--radius-pill` for the round ends of a pill. A circle stays `50%`. A custom property named with `-radius` takes a token too, and so does the fallback of a `var()` that reads one. An inner radius that follows a frame is geometry, written with `calc()` from the outer radius and the padding of the frame.
+
+Durations and delays of transitions and animations take a token named by the time in milliseconds, such as `--duration-150` or `--duration-400`. A delay inside `calc()` that staggers items stays as written. Decorative motion that does not answer the visitor, such as a floating card or falling particles, keeps its time in a named custom property of its component, such as `--float-duration`.
+
+Font sizes take a token named by the size in pixels and written in `rem`, such as `--font-size-14: 0.875rem` and `--font-size-24: 1.5rem`. A custom property named with `-font-size` does too. A size inside `clamp()` or `max()` follows the screen and stays as written. Text that follows the size of its box, such as a badge, sits in a size container and uses `cqw`.
+
+Layers take one token for each thing they lift, named after it, such as `--layer-header` or `--layer-tooltip`, so a `z-index` says what sits above what. A shared token such as `--layer-raised` lifts an element over its siblings. Two layers that share a number still get two tokens. A custom property named with `-layer` takes a token too, and a `z-index` of `0` stays as written.
+
+Letter spacing takes a token named by how tight or wide it is, such as `--letter-spacing-tight` or `--letter-spacing-wide`. The tokens are in `em`, so the spacing follows the font size.
+
+Line heights take a unitless token named by how tight or loose they are, such as `--line-height-tight`, `--line-height-normal`, or `--line-height-loose`. A custom property named with `-line-height` does too. A line height that matches the height of a bar, such as `var(--toolbar-height)`, stays as written.
+
+Use `rem` for lengths, including borders. Do not use `px`. Use `em` only for `letter-spacing` and its tokens, where the spacing follows the font size.
 
 Name breakpoints with `@custom-media` in one style sheet and use those names in `@media`. The override check reads those definitions, so it knows which breakpoints exclude each other. Do not write a raw width in a media query. Pair a breakpoint that starts at a width with one that ends there, so two queries split the widths into bands that never overlap.
 
