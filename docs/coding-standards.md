@@ -1,6 +1,6 @@
 # Coding standards
 
-These rules apply to every change in this repository. [Architecture](architecture.md) says where each part lives, and [Testing](testing.md) lists the checks that enforce these rules.
+These rules apply to every project that uses the toolkit. [Testing](testing.md) lists the checks that enforce them.
 
 ## Language
 
@@ -8,23 +8,21 @@ Write code, file names, test titles, docs, commits, and logs in American English
 
 Use `color`, not `colour`. Use `center`, not `centre`. Use `gray`, not `grey`. Use `-ize`, not `-ise`. Use `behavior`, not `behaviour`. Use `canceled`, not `cancelled`. Use `catalog`, not `catalogue`. Use `favorite`, not `favourite`. Use `license`, not `licence`.
 
-Text shown to visitors lives in `source/copy.ts` and may be Portuguese. Route files in `src/pages` and the URLs they publish are Portuguese too. A dynamic segment such as `[drawing]` is a name in code, so it stays in English, like everything else.
+Text shown to people lives in the copy file, `source/copy.ts` unless `toolkit.config.json` names another, and is written in the language of the site. Route files in `src/pages` and the URLs they publish may use that language too. A dynamic segment such as `[slug]` is a name in code, so it stays in English, like everything else.
 
 Do not abbreviate names. Write `configuration`, not `config`. Write `maximum` and `minimum`, not `max` and `min`. The allowed abbreviations are `alt`, `css`, `faq`, `href`, `html`, `id`, `json`, `og`, `src`, and `url`.
 
 Do not use an em dash in prose. Do not use a semicolon in prose. Do not use bold or capitals for emphasis in the middle of a sentence. Use a period or a comma and start a new sentence when you need a break.
 
-## Visitor copy
+## Copy
 
 `source/copy.ts` exports `copy`. Visible text lives in `copy.text` under English camelCase keys. Every key is used somewhere, either as `copy.text.key` or as a quoted key in a static map. Markup and scripts read `copy.text` instead of writing literal text.
 
-Do not concatenate or interpolate copy text. A text that needs a value is a function exported by `source/copy.ts` that takes the value as a typed parameter, such as `coverLead(drawingCount)`. Texts in `copy.text` and `bookCopy.text` have no placeholders. A function that takes a count writes it with `countedText` or `countForm` from `source/counted-text.ts`, so the noun and every word that agrees with it take the singular for one, as in `countedText(drawingCount, 'desenho', 'desenhos')`. The copy writes no number either. A number in a text, such as an age, a number of days, a paper weight, or a date, is a parameter, and the caller passes it from the module that owns it, so the same number never drifts between two texts or between a text and the code. A paper size such as A4, an article of law, an ordinal, and 100% stay as written. A function whose count can be zero returns its own text for zero, such as `if (drawingCount === 0) { return 'Nenhum desenho pintado'; }`, so the empty case reads as a sentence and not as a number.
+Do not concatenate or interpolate copy text. A text that needs a value is a function exported by the copy file that takes the value as a typed parameter, such as `itemCountText(itemCount)`. Texts in the copy objects have no placeholders. A function that takes a count picks the singular for one and the plural otherwise, so the noun and every word that agrees with it match the count, and the caller never chooses between them. The copy writes no number either. A number in a text, such as an age, a number of days, a weight, or a date, is a parameter, and the caller passes it from the module that owns it, so the same number never drifts between two texts or between a text and the code. A standard name such as A4, an article of law, an ordinal, and 100% stay as written. A function whose count can be zero returns its own sentence for zero, so the empty case reads as a sentence and not as a number.
 
 Copy says dispositivo, never aparelho. Code and copy write the straight quotes `"` and `'`, never curly quotes.
 
 Copy has no emoji or icon characters. An icon is an SVG component. The legal marks © and ® are text, not icons, so they are allowed.
-
-What the copy says, and the words it uses, follow [Product requirements](product.md).
 
 ## Comments
 
@@ -84,15 +82,15 @@ Every `input`, `select`, and `textarea` has a label: a `label` around it, a `lab
 
 Do not use an inline style.
 
-An element has an `id` only when it is the skip link target `content`, when a `for`, `aria-controls`, `aria-labelledby`, `aria-describedby`, or `aria-errormessage` attribute points at it, or when a page anchor such as `"/#livro"` names it. Every other hook is `data-part`. Scripts find it with `querySelector`.
+An element has an `id` only when it is the skip link target `content`, when a `for`, `aria-controls`, `aria-labelledby`, `aria-describedby`, or `aria-errormessage` attribute points at it, or when a page anchor such as `"/#faq"` names it. Every other hook is `data-part`. Scripts find it with `querySelector`.
 
 Represent interactive state with data attributes, such as `data-open` or `data-tone`, not an `is-` or `has-` class.
 
 Use the Astro `Image` component instead of `img`.
 
-A section that the navigation links to uses the navigation label as its eyebrow, through the same copy key, and its `id` is that label written as a lowercase slug without accents or a leading article, so `navigationBook` is `#livro`. The menu item, the section title, and the address always say the same thing.
+A section that the navigation links to uses the navigation label as its eyebrow, through the same copy key, and its `id` is that label written as a lowercase slug without accents or a leading article. The menu item, the section title, and the address always say the same thing.
 
-An internal `href` starts with `/`. External links stay absolute. A `#` in an internal `href` follows a page path, as in `/#livro`. The skip link `href="#content"` is the only bare hash.
+An internal `href` starts with `/`. External links stay absolute. A `#` in an internal `href` follows a page path, as in `/#faq`. The skip link `href="#content"` is the only bare hash.
 
 A disabled control uses `cursor: not-allowed` and explains why it is disabled through `aria-describedby`.
 
@@ -100,7 +98,7 @@ A condition before `&&` in markup is a boolean, a comparison, or a negation, as 
 
 ## Components
 
-A component does not accept a `class` prop. It takes props that name the choice, such as `width={ButtonWidth.FULL}`, and sets its own classes from them. It maps each enum member to its class by name, as in `const widthClasses = { [ButtonWidth.FULL]: 'buy-width-full' } satisfies Record<ButtonWidth, string>`, and never builds a class name from the value, so a search for the class finds where it is set and a new member fails the type check until it has a class. A member that keeps the base look maps to `null`, so the page carries no class without a style. A prop that picks a look is an enum, so two choices can never contradict each other. A boolean prop only turns a state on or off, such as `isOpen`, and a component takes at most one. A parent that needs to place a component wraps it in its own element. The Astro `Image` component is the exception, because it renders a single `img`.
+A component does not accept a `class` prop. It takes props that name the choice, such as `width={ButtonWidth.FULL}`, and sets its own classes from them. It maps each enum member to its class by name, as in `const widthClasses = { [ButtonWidth.FULL]: 'button-width-full' } satisfies Record<ButtonWidth, string>`, and never builds a class name from the value, so a search for the class finds where it is set and a new member fails the type check until it has a class. A member that keeps the base look maps to `null`, so the page carries no class without a style. A prop that picks a look is an enum, so two choices can never contradict each other. A boolean prop only turns a state on or off, such as `isOpen`, and a component takes at most one. A parent that needs to place a component wraps it in its own element. The Astro `Image` component is the exception, because it renders a single `img`.
 
 Repeated UI has one component, and a page or section uses it instead of styling its own copy.
 
@@ -108,25 +106,25 @@ A component keeps its own rules in its `<style>` block and imports its own behav
 
 ## Style sheets
 
-Style sheets use only features that are Baseline widely available, so every current browser of the last 30 months renders them. `plugin/use-baseline` in `.stylelintrc.json` reads that from the `web-features` data inside `stylelint-plugin-use-baseline`, so updating that package moves the line forward. Its exceptions are `@custom-media`, which the build compiles away, `:fullscreen`, because the game hides its fullscreen button where the browser cannot go fullscreen, and `::selection`, `overscroll-behavior`, `scrollbar-width` and `user-select: none`, which a browser without them ignores and keeps its default. `user-select` also carries `-webkit-user-select` for Safari.
+Style sheets use only features that are Baseline widely available, so every current browser of the last 30 months renders them. `plugin/use-baseline` in `.stylelintrc.json` reads that from the `web-features` data inside `stylelint-plugin-use-baseline`, so updating that package moves the line forward. Its exceptions are `@custom-media`, which the build compiles away, and `:fullscreen`, `::selection`, `overscroll-behavior`, `scrollbar-width`, and `user-select: none`, which a browser without them skips while the page keeps working. `user-select` also carries `-webkit-user-select` for Safari.
 
 A global style sheet in `src/styles` holds one concern. A global rule that would override a rule in another sheet belongs in that sheet instead.
 
 A global class never sets a property that a component sets on the same element. `scopedStyleStrategy: 'where'` gives a global class and a scoped class the same weight, so the CSS order would pick the winner, and that order changes when scripts or components change. So `.tooltip` leaves `position` to the element that carries it.
 
-A color or another value that changes with the theme, such as the icon the theme toggle shows, is a token with its light value on `.store[data-theme="light"]` and its dark value on `.store[data-theme="dark"]` in `theme.css`. A token that is the same in both themes sits on `.store`. Components use the token and do not add a dark theme rule.
+A color or another value that changes with the theme is a token with its light value under `[data-theme="light"]` and its dark value under `[data-theme="dark"]`, on the element that carries the theme. A token that is the same in both themes sits on that element without the attribute. Components use the token and do not add a dark theme rule.
 
-Name a token by its role or by the color it holds, as in `--background`, `--text-soft`, or `--pine-ink`. Do not prefix tokens with the project name. Delete a token nothing reads.
+Name a token by its role or by the color it holds, as in `--background`, `--text-soft`, or `--accent-ink`. Do not prefix tokens with the project name. Delete a token nothing reads.
 
 Style elements with classes or element selectors. Do not style an id selector. A document wide pseudo-element such as `::selection` may stand alone. Structural pseudo-classes such as `:last-child` count as a selector anchor.
 
-Use CSS custom properties for colors and fonts. A hex color lives only in a style sheet, except in the drawing modules of `src/assets/game`, which the book routine writes with the colors of each drawing. Every custom property in use is declared.
+Use CSS custom properties for colors and fonts. A hex color lives only in a style sheet, except in the folders that `hexColorIgnoredFolders` in `toolkit.config.json` lists, such as generated data that carries its own colors. Every custom property in use is declared.
 
 Space elements with `gap` on their flex or grid container, never with margins. Where the space changes between siblings, group them in a wrapper with its own `gap`. The only margins allowed are `margin-inline: auto` to center a block and the zero margin in `reset.css`. An optical nudge uses `translate` or padding, and an overlap uses relative positioning.
 
 Use `rem` for lengths, including borders. Do not use `px`. Use `em` only for `letter-spacing`, where the spacing follows the font size.
 
-Name breakpoints with `@custom-media` in `breakpoints.css` and use those names in `@media`. Do not write a raw width in a media query. Pair a breakpoint that starts at a width with one that ends there, so two queries split the widths into bands that never overlap.
+Name breakpoints with `@custom-media` in one style sheet and use those names in `@media`. The override check reads those definitions, so it knows which breakpoints exclude each other. Do not write a raw width in a media query. Pair a breakpoint that starts at a width with one that ends there, so two queries split the widths into bands that never overlap.
 
 Define `@keyframes` for every animation name. Choose animation behavior by interaction. Every animation, and every transition of something other than color, opacity, or shadow, sits inside `prefers-reduced-motion: no-preference`, and any gentler version sits inside `prefers-reduced-motion: reduce`. A rule that sets the motion outside both stops it with `animation: none` or `transition: none` for the same selector inside `reduce`.
 
@@ -134,13 +132,11 @@ An element with `cursor: pointer` has an `:active` press in the same sheet. A de
 
 A part that moves while its card or row is hovered, such as an arrow that slides in, has `pointer-events: none`, so it never covers the link under it.
 
-Hover motion comes from the shared classes in `animations.css`, and a component does not write its own. A card, any surface that groups content, carries `hover-lift`, so on hover it rises 0.375rem and gains a soft shadow over 0.25s. The card sets its resting shadow in `--card-shadow` and leaves `box-shadow` to `hover-lift`.
+Hover motion comes from shared classes in one style sheet, so every card moves the same way, and a component does not write its own. A surface inside a card moves with its card and does not move on its own.
 
-A photo, drawing, cover, or video inside a card carries `hover-zoom` and scales to 1.04 inside a frame that clips it while the card is hovered. A slide that thumbnails switch, such as the book viewer of the offer, stays still, so a pointer on a thumbnail moves only that thumbnail. An icon that marks a card or a row carries `hover-tilt` and tilts while the `hover-group` around it is hovered. A surface inside a card moves with its card and does not lift on its own.
+Buttons, links, tabs, and thumbnails are controls, not cards. They keep their own hover color and press. The motion runs only where `hover: hover` matches. With reduced motion nothing moves.
 
-Buttons, links, tabs, and thumbnails are controls, not cards. They keep their own hover color and the press spring. The motion runs only where `hover: hover` matches. With reduced motion nothing moves, and a hovered card only gains its shadow.
-
-Do not use Astro `:global` escapes. A component that follows the state of an element outside it reads an inherited custom property that the state sets, as the pages of the preview gallery read `--color-page-opacity` from its mode and the shine of the buy button reads `--reveal-play-state` from `[data-visible]`. A parent that needs another look of a component gives it a prop.
+Do not use Astro `:global` escapes. A component that follows the state of an element outside it reads an inherited custom property that the state sets, as a child reads `--panel-opacity` that its parent sets from `[data-open]`. A parent that needs another look of a component gives it a prop.
 
 CSS, including a `<style>` block, keeps one blank line between sibling rules and at-rules. The first rule in a block has none before it. Two blank lines in a row are not allowed.
 
@@ -148,9 +144,9 @@ Do not use `!important` outside the reset, and do not use a named color.
 
 Rules in a style sheet or `<style>` block are alphabetical by selector, and numbers in a selector sort by value, so `:nth-child(2)` comes before `:nth-child(10)`. A media query goes inside the rule it changes, never at the top level, so a rule and its breakpoints sit together and the build flattens them with `postcss-nesting`. The media queries inside a rule come after its nested rules and are alphabetical too. Pseudo-classes chained on one selector are alphabetical, so write `:hover:not(:active)` and not `:not(:active):hover`.
 
-Every class a component styles is named after its file in kebab case, alone or as a prefix: `Footer.astro` styles `footer` and `footer-*`, and `BuyButton.astro` styles `buy-button` and `buy-button-*`. The shared style sheets in `src/styles` keep their own class names. `@keyframes` come after the rules, alphabetical by name.
+Every class a component styles is named after its file in kebab case, alone or as a prefix: `Footer.astro` styles `footer` and `footer-*`, and `IconButton.astro` styles `icon-button` and `icon-button-*`. The shared style sheets in `src/styles` keep their own class names. `@keyframes` come after the rules, alphabetical by name.
 
-A declaration never overrides another declaration for the same element. The browser devtools strike out an overridden style, and the struck lines hide which rule is in charge. Write each condition so only one rule can match. Split a value by breakpoint into bands such as `--phone-screen` and `--tablet-screen` instead of a base value and a wider override.
+A declaration never overrides another declaration for the same element. The browser devtools strike out an overridden style, and the struck lines hide which rule is in charge. Write each condition so only one rule can match. Split a value by breakpoint into bands such as `--small-screen` and `--medium-screen` instead of a base value and a wider override.
 
 Put a state on both sides, with `:not(...)` on one rule and the attribute or pseudo-class on the other, or with two different attribute values. Pair a hover rule with `:not(:hover)`, and give `:hover` a `(hover: none)` fallback, because a tap leaves touch screens in the hover state. Pair `prefers-reduced-motion: no-preference` with `reduce`.
 
@@ -172,8 +168,8 @@ Pick the image format by what the image is:
 
 - SVG for icons, the logo and the favicon, since they are drawn shapes that stay sharp at any size. Icons are Astro components, not files.
 - WebP for page art and thumbnails, made by the Astro `Image` component or `getImage` at the size the page shows them.
-- JPEG for photos kept as sources in `src/assets`, which Astro serves as WebP, and for `public/share-image.jpg`, since some apps that build link previews do not read WebP.
-- PNG only where every pixel color must stay exact, such as the region maps of the game, which a lossy format would blur into wrong regions.
+- JPEG for photos kept as sources in `src/assets`, which Astro serves as WebP, and for the share image in `public`, since some apps that build link previews do not read WebP.
+- PNG only where every pixel color must stay exact, such as a map whose colors a script reads, which a lossy format would blur.
 
 ## Sorting
 
@@ -197,7 +193,7 @@ After changing visible layout or interaction, inspect the affected page in a bro
 
 ## Dependencies and commits
 
-Pin every direct dependency to an exact version in `package.json`. A range such as `^1.2.3` fails the check. Commit `package-lock.json`.
+Pin every direct dependency to an exact version in `package.json`. A range such as `^1.2.3` fails the check. Commit the lockfile.
 
 Pull requests are squash merged, and the squash commit takes the pull request title. So the title follows Conventional Commits with one of these types. Commits inside a branch can say anything.
 
