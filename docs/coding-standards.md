@@ -152,7 +152,7 @@ Put a state on both sides, with `:not(...)` on one rule and the attribute or pse
 
 Cards placed side by side line up at the top and at the bottom. When one side holds a single card and the other a stack, the stack as a whole matches it. Let the shorter card stretch and center its content instead of leaving a gap. A decorative card that floats out of line on purpose sits inside an `aria-hidden` element.
 
-Custom properties in a style rule are alphabetical by name. Other properties in the same rule are alphabetical only while that order leaves the computed style the same. A shorthand stays before the longhand that follows it, and a repeated property keeps its place.
+Custom properties in a style rule are alphabetical by name, and numbers in a name sort by value, so `--space-6` comes before `--space-10`. Other properties in the same rule are alphabetical only while that order leaves the computed style the same. A shorthand stays before the longhand that follows it, and a repeated property keeps its place.
 
 ## Files
 

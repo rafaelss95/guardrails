@@ -1,4 +1,5 @@
 import { matchingBrace, readUntilBraceOrSemicolon, skipGap } from '#source/checks/css-text';
+import { naturalOrder } from '#source/checks/natural-order';
 
 const maximumOrderPassCount = 8;
 const shorthandLonghands = new Map<string, ReadonlyArray<string>>([
@@ -73,13 +74,6 @@ export function sortStyleOrder(text: string): string {
   return current;
 }
 
-function byName(one: string, other: string): number {
-  if (one === other) {
-    return 0;
-  }
-  return one < other ? -1 : 1;
-}
-
 function customPropertyName(declaration: string): string {
   const [, name = ''] = /^\s*(--[A-Za-z0-9_-]+)\s*:/u.exec(declaration) ?? [];
   return name;
@@ -136,7 +130,7 @@ function safelySortedPieces(pieces: ReadonlyArray<Piece>): ReadonlyArray<Piece> 
   segments.push(segment);
   for (const indexes of segments) {
     const texts = indexes.map((index) => sorted[index]?.text ?? '');
-    texts.sort((one, other) => byName(declarationName(one), declarationName(other)));
+    texts.sort((one, other) => naturalOrder(declarationName(one), declarationName(other)));
     for (const [order, index] of indexes.entries()) {
       const piece = sorted[index];
       if (piece != null) {
@@ -180,7 +174,9 @@ function sortedBlock(text: string, start: number, end: number, isSafe: boolean):
     }
     customTexts.push(piece.text);
   }
-  customTexts.sort((one, other) => byName(customPropertyName(one), customPropertyName(other)));
+  customTexts.sort((one, other) =>
+    naturalOrder(customPropertyName(one), customPropertyName(other)),
+  );
   let customIndex = 0;
   const customSorted = pieces.map((piece) => {
     if (!piece.isCustom) {

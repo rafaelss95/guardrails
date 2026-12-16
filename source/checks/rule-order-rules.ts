@@ -1,9 +1,9 @@
 import type { Selector } from 'postcss-selector-parser';
 import selectorParser from 'postcss-selector-parser';
 import { matchingBrace, readUntilBraceOrSemicolon, skipGap } from '#source/checks/css-text';
+import { naturalOrder } from '#source/checks/natural-order';
 
 const conditionalAtRulePattern = /^@(?:container|media|supports)\b/u;
-const digitsPattern = /^\d+$/u;
 
 export function ruleOrderProblems(filePath: string, text: string): ReadonlyArray<string> {
   return blockProblems(filePath, text, { end: text.length, isTopLevel: true, start: 0 });
@@ -63,25 +63,6 @@ function headerProblems(
   }
   problems.push(...pseudoClassProblems(filePath, header));
   return problems;
-}
-
-function naturalOrder(one: string, other: string): number {
-  const oneChunks = one.match(/\d+|\D+/gu) ?? [];
-  const otherChunks = other.match(/\d+|\D+/gu) ?? [];
-  for (const [index, oneChunk] of oneChunks.entries()) {
-    const otherChunk = otherChunks[index];
-    if (otherChunk == null) {
-      return 1;
-    }
-    if (oneChunk === otherChunk) {
-      continue;
-    }
-    if (digitsPattern.test(oneChunk) && digitsPattern.test(otherChunk)) {
-      return Number(oneChunk) - Number(otherChunk);
-    }
-    return oneChunk < otherChunk ? -1 : 1;
-  }
-  return oneChunks.length === otherChunks.length ? 0 : -1;
 }
 
 function orderAfterHeader(order: OrderState, header: string, isTopLevel: boolean): OrderState {
