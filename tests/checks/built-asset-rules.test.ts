@@ -2,14 +2,14 @@ import { expect, test } from 'vitest';
 import { isBuiltImageAsset, unshownAssetProblems } from '#source/checks/built-asset-rules';
 
 const builtTexts = [
-  '<img src="/_astro/snowman.Bx1_Yz2.webp" alt="">',
-  'const map = "/_astro/bells-map.Bv8IeuL_.png";',
+  '<img src="/_astro/sandcastle.Bx1_Yz2.webp" alt="">',
+  'const map = "/_astro/badges-map.Bv8IeuL_.png";',
 ] as const;
 
 test('an image counts as shown when a built page or script links any build of it', () => {
   expect(
     unshownAssetProblems(
-      ['src/assets/pages/snowman.webp', 'src/assets/game/bells-map.png'],
+      ['src/assets/pages/sandcastle.webp', 'src/assets/maps/badges-map.png'],
       builtTexts,
     ),
   ).toEqual([]);
@@ -18,12 +18,12 @@ test('an image counts as shown when a built page or script links any build of it
 test('an image that only reaches the build folder is reported', () => {
   expect(
     unshownAssetProblems(
-      ['src/assets/pages/elf.webp', 'src/assets/pages/snowman-color.webp'],
+      ['src/assets/pages/eagle.webp', 'src/assets/pages/sandcastle-color.webp'],
       builtTexts,
     ),
   ).toEqual([
-    'src/assets/pages/elf.webp is imported but no built page shows it',
-    'src/assets/pages/snowman-color.webp is imported but no built page shows it',
+    'src/assets/pages/eagle.webp is imported but no built page shows it',
+    'src/assets/pages/sandcastle-color.webp is imported but no built page shows it',
   ]);
 });
 

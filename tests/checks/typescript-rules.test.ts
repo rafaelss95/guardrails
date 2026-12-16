@@ -8,7 +8,7 @@ test('typescript uses types, enums, and no comments', () => {
     'shapes.tsx',
     [
       'interface Shape { name: string }',
-      "type Kind = 'star' | 'tree';",
+      "type Kind = 'stone' | 'tower';",
       'type Mixed = string | null;',
       "enum Color { red = 'red', GREEN = 'green' }",
       "const view = <p style={{}} title='Hello' alt={label}>Merry</p>;",

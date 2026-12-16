@@ -1,27 +1,41 @@
 import { expect, test } from 'vitest';
 import { overrideProblems } from '#source/checks/css-override-rules';
 
+const breakpoints = [
+  '@custom-media --large-screen (min-width: 64rem);',
+  '@custom-media --medium-screen (min-width: 40rem);',
+  '@custom-media --narrow-layout (width < 48rem) and (height >= 30rem), (orientation: portrait);',
+  '@custom-media --rail-layout (min-width: 48rem) and (orientation: landscape), (orientation: landscape) and (height < 30rem);',
+  '@custom-media --short-screen (max-height: 47.5rem);',
+  '@custom-media --side-layout (orientation: landscape) and (height < 30rem);',
+  '@custom-media --small-screen (width < 40rem);',
+  '@custom-media --tall-screen (height > 47.5rem);',
+  '@custom-media --wide-layout (min-width: 48rem) and (orientation: landscape) and (height >= 30rem);',
+  '',
+].join('\n');
+
+function problems(filePath: string, style: string): ReadonlyArray<string> {
+  return overrideProblems(filePath, `${breakpoints}${style}`);
+}
+
 test('a declaration may not override another one on the same element', () => {
   expect(
-    overrideProblems(
-      'card.css',
-      '.card {\n  display: flex;\n}\n\n.list .card {\n  display: block;\n}\n',
-    ),
+    problems('card.css', '.card {\n  display: flex;\n}\n\n.list .card {\n  display: block;\n}\n'),
   ).toEqual(['card.css sets display in ".list .card" over ".card"']);
   expect(
-    overrideProblems(
+    problems(
       'card.css',
-      '.card {\n  gap: 1rem;\n\n  @media (--tablet-screen) {\n    gap: 2rem;\n  }\n}\n',
+      '.card {\n  gap: 1rem;\n\n  @media (--medium-screen) {\n    gap: 2rem;\n  }\n}\n',
     ),
   ).toEqual(['card.css sets gap in ".card" over ".card"']);
   expect(
-    overrideProblems(
+    problems(
       'card.css',
       '.card {\n  padding: 1rem;\n}\n\n.card:hover {\n  padding-top: 2rem;\n}\n',
     ),
   ).toEqual(['card.css sets padding-top in ".card:hover" over ".card"']);
   expect(
-    overrideProblems(
+    problems(
       'card.css',
       '.gallery .card {\n  color: red;\n}\n\n.gallery[data-mode] .card {\n  color: blue;\n}\n',
     ),
@@ -30,7 +44,7 @@ test('a declaration may not override another one on the same element', () => {
 
 test('exclusive conditions keep declarations apart', () => {
   const exclusive = [
-    '.card {\n  @media (--phone-screen) {\n    gap: 1rem;\n  }\n\n  @media (--tablet-screen) {\n    gap: 2rem;\n  }\n}',
+    '.card {\n  @media (--small-screen) {\n    gap: 1rem;\n  }\n\n  @media (--medium-screen) {\n    gap: 2rem;\n  }\n}',
     '.card {\n  @media (prefers-reduced-motion: no-preference) {\n    transition: opacity 0.2s;\n  }\n\n  @media (prefers-reduced-motion: reduce) {\n    transition: none;\n  }\n}',
     '.card:hover {\n  @media (hover: hover) {\n    color: red;\n  }\n}',
     '.card:not(:hover) {\n  color: blue;\n}',
@@ -42,62 +56,77 @@ test('exclusive conditions keep declarations apart', () => {
     '.link:focus-visible {\n  outline-offset: 0.125rem;\n}',
     '@keyframes fade {\n  from {\n    opacity: 0;\n  }\n\n  to {\n    opacity: 1;\n  }\n}',
   ].join('\n\n');
-  expect(overrideProblems('card.css', exclusive)).toEqual([]);
+  expect(problems('card.css', exclusive)).toEqual([]);
 });
 
 test('a short screen and a tall screen never overlap', () => {
   expect(
-    overrideProblems(
-      'offer.css',
-      '.card {\n  @media (--desktop-screen) and (--short-screen) {\n    gap: 0.5rem;\n  }\n\n  @media (--desktop-screen) and (--tall-screen) {\n    gap: 1.5rem;\n  }\n}\n',
+    problems(
+      'list.css',
+      '.card {\n  @media (--large-screen) and (--short-screen) {\n    gap: 0.5rem;\n  }\n\n  @media (--large-screen) and (--tall-screen) {\n    gap: 1.5rem;\n  }\n}\n',
     ),
   ).toEqual([]);
   expect(
-    overrideProblems(
-      'offer.css',
+    problems(
+      'list.css',
       '.card {\n  gap: 1rem;\n\n  @media (--short-screen) {\n    gap: 0.5rem;\n  }\n}\n',
     ),
-  ).toEqual(['offer.css sets gap in ".card" over ".card"']);
+  ).toEqual(['list.css sets gap in ".card" over ".card"']);
 });
 
-test('the card and stacked layouts never overlap', () => {
+test('layouts whose queries exclude each other never overlap', () => {
   expect(
-    overrideProblems(
-      'player.css',
-      '.panel {\n  @media (--stacked-layout) {\n    display: block;\n  }\n\n  @media (--card-layout) {\n    display: flex;\n  }\n}\n',
+    problems(
+      'panel.css',
+      '.panel {\n  @media (--narrow-layout) {\n    display: block;\n  }\n\n  @media (--wide-layout) {\n    display: flex;\n  }\n}\n',
     ),
   ).toEqual([]);
   expect(
-    overrideProblems(
-      'player.css',
-      '.panel {\n  @media (--phone-screen) {\n    gap: 1rem;\n  }\n\n  @media (--card-layout) {\n    gap: 2rem;\n  }\n}\n',
+    problems(
+      'panel.css',
+      '.panel {\n  @media (--small-screen) {\n    gap: 1rem;\n  }\n\n  @media (--wide-layout) {\n    gap: 2rem;\n  }\n}\n',
     ),
   ).toEqual([]);
   expect(
-    overrideProblems(
-      'player.css',
-      '.panel {\n  @media (--phone-screen) {\n    gap: 1rem;\n  }\n\n  @media (--stacked-layout) {\n    gap: 2rem;\n  }\n}\n',
+    problems(
+      'panel.css',
+      '.panel {\n  @media (--small-screen) {\n    gap: 1rem;\n  }\n\n  @media (--narrow-layout) {\n    gap: 2rem;\n  }\n}\n',
     ),
-  ).toEqual(['player.css sets gap in ".panel" over ".panel"']);
+  ).toEqual(['panel.css sets gap in ".panel" over ".panel"']);
 });
 
-test('the side layout shares the rail with the card layout but not its toolbar', () => {
+test('a layout overlaps another one when some screen matches both', () => {
   expect(
-    overrideProblems(
-      'player.css',
-      '.bar {\n  @media (--card-layout) {\n    top: 0;\n  }\n\n  @media (--side-layout) {\n    top: 1rem;\n  }\n\n  @media (--stacked-layout) {\n    top: 2rem;\n  }\n}\n',
+    problems(
+      'panel.css',
+      '.bar {\n  @media (--wide-layout) {\n    top: 0;\n  }\n\n  @media (--side-layout) {\n    top: 1rem;\n  }\n\n  @media (--narrow-layout) {\n    top: 2rem;\n  }\n}\n',
     ),
   ).toEqual([]);
   expect(
-    overrideProblems(
-      'player.css',
-      '.rail {\n  @media (--rail-layout) {\n    gap: 1rem;\n  }\n\n  @media (--stacked-layout) {\n    gap: 2rem;\n  }\n}\n',
+    problems(
+      'panel.css',
+      '.rail {\n  @media (--rail-layout) {\n    gap: 1rem;\n  }\n\n  @media (--narrow-layout) {\n    gap: 2rem;\n  }\n}\n',
     ),
   ).toEqual([]);
   expect(
-    overrideProblems(
-      'player.css',
+    problems(
+      'panel.css',
       '.rail {\n  @media (--rail-layout) {\n    gap: 1rem;\n  }\n\n  @media (--side-layout) {\n    gap: 2rem;\n  }\n}\n',
     ),
-  ).toEqual(['player.css sets gap in ".rail" over ".rail"']);
+  ).toEqual(['panel.css sets gap in ".rail" over ".rail"']);
+});
+
+test('the project breakpoints come from its style sheets and px counts as rem', () => {
+  expect(
+    overrideProblems(
+      'card.css',
+      '@custom-media --compact (max-width: 640px);\n.card {\n  @media (--compact) {\n    gap: 1rem;\n  }\n\n  @media screen and (min-width: 41rem) {\n    gap: 2rem;\n  }\n\n  @media (--unknown) {\n    color: red;\n  }\n}\n\n.link {\n  @media not (hover: none) {\n    color: blue;\n  }\n\n  @media (hover: none) {\n    color: green;\n  }\n}\n',
+    ),
+  ).toEqual([]);
+  expect(
+    overrideProblems(
+      'card.css',
+      '.card {\n  @media only screen and (hover) {\n    gap: 1rem;\n  }\n\n  @media (width >= 40rem) {\n    gap: 2rem;\n  }\n}\n',
+    ),
+  ).toEqual(['card.css sets gap in ".card" over ".card"']);
 });

@@ -37,7 +37,7 @@ test('one value compared with enum members twice in markup asks for a switch', (
 });
 
 test('only Astro components with a closed frontmatter are read', () => {
-  expect(renderProblems('src/scripts/game.ts', '{count && <p />}')).toEqual([]);
+  expect(renderProblems('src/scripts/maps.ts', '{count && <p />}')).toEqual([]);
   expect(
     renderProblems('src/components/Open.astro', '---\nconst count = 0;\n{count && <p />}'),
   ).toEqual([]);

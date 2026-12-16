@@ -8,7 +8,7 @@ test('names are written in full', () => {
   const text = [
     `const ${abbreviatedButton}Label = 1;`,
     `const ${abbreviatedButton}Label = 2;`,
-    `${abbreviatedStart}Snow();`,
+    `${abbreviatedStart}Sand();`,
     'const initial = new RequestInit();',
     "const image = '<img src=\"/a.png\">' + 'img';",
     'const policy = "img-src \'self\'";',

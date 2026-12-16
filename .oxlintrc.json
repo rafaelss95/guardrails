@@ -9,14 +9,6 @@
   },
   "ignorePatterns": ["**/.astro/**", "**/coverage/**", "**/dist/**", "**/node_modules/**"],
   "overrides": [
-    {
-      "files": [
-        "book/drawing/parts/**",
-        "book/drawing/scenes/**",
-        "book/drawing/sprites/sheet-poses.ts"
-      ],
-      "rules": { "no-magic-numbers": "off" }
-    },
     { "files": ["source/stylelint/lint.ts"], "rules": { "id-denylist": "off" } },
     {
       "files": ["bin/**", "src/**"],

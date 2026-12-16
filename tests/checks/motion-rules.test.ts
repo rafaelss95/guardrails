@@ -3,7 +3,7 @@ import { reducedMotionProblems } from '#source/checks/motion-rules';
 
 test('every motion respects reduced motion', () => {
   const style = [
-    '.snow { animation: fall 2s; }',
+    '.sand { animation: fall 2s; }',
     '.card { transition: translate 0.25s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.25s; }',
     '.toast {',
     '  @media (prefers-reduced-motion: no-preference) {',
@@ -13,9 +13,9 @@ test('every motion respects reduced motion', () => {
     '    transition: opacity 0.3s;',
     '  }',
     '}',
-    '.star { animation: twinkle 1s; }',
+    '.stone { animation: twinkle 1s; }',
     '@media (prefers-reduced-motion: reduce) {',
-    '  .star { animation: none; }',
+    '  .stone { animation: none; }',
     '}',
     '.button { transition: background-color 0.2s, color 0.2s; }',
     '.menu { transition-property: all; }',
@@ -24,7 +24,7 @@ test('every motion respects reduced motion', () => {
     '',
   ].join('\n');
   expect(reducedMotionProblems('motion.css', style)).toEqual([
-    'motion.css:1 animates .snow outside prefers-reduced-motion, move it into no-preference or stop it in reduce',
+    'motion.css:1 animates .sand outside prefers-reduced-motion, move it into no-preference or stop it in reduce',
     'motion.css:2 animates .card outside prefers-reduced-motion, move it into no-preference or stop it in reduce',
     'motion.css:16 animates .menu outside prefers-reduced-motion, move it into no-preference or stop it in reduce',
   ]);

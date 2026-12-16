@@ -1,63 +1,14 @@
 import type { Container, Declaration, Node } from 'postcss';
 import { AtRule, parse, Rule } from 'postcss';
 import selectorParser from 'postcss-selector-parser';
+import {
+  customMediaDefinitions,
+  mediaConditionsOverlap,
+  projectCustomMedia,
+} from '#source/checks/media-queries';
 
 const NEXT_DECLARATION_COUNT = 1;
-const OPEN_RANGE_END = Number.POSITIVE_INFINITY;
-const breakpointRanges = new Map<string, WidthRange>([
-  ['--below-desktop-screen', { maximum: 64, minimum: 0 }],
-  ['--below-laptop-screen', { maximum: 48, minimum: 0 }],
-  ['--desktop-screen', { maximum: OPEN_RANGE_END, minimum: 64 }],
-  ['--laptop-screen', { maximum: OPEN_RANGE_END, minimum: 48 }],
-  ['--phone-screen', { maximum: 40, minimum: 0 }],
-  ['--tablet-screen', { maximum: OPEN_RANGE_END, minimum: 40 }],
-]);
-const heightRanges = new Map<string, WidthRange>([
-  ['--short-screen', { maximum: 47.5, minimum: 0 }],
-  ['--tall-screen', { maximum: OPEN_RANGE_END, minimum: 47.5 }],
-]);
 const excludedAtRuleNames = new Set<string>(['font-face', 'keyframes']);
-const layoutContexts = new Map<string, LayoutContext>([
-  [
-    '--card-layout',
-    {
-      features: [
-        ['layout', 'rail'],
-        ['toolbar', 'top'],
-      ],
-      range: { maximum: OPEN_RANGE_END, minimum: 48 },
-    },
-  ],
-  [
-    '--rail-layout',
-    { features: [['layout', 'rail']], range: { maximum: OPEN_RANGE_END, minimum: 0 } },
-  ],
-  [
-    '--side-layout',
-    {
-      features: [
-        ['layout', 'rail'],
-        ['toolbar', 'side'],
-      ],
-      range: { maximum: OPEN_RANGE_END, minimum: 0 },
-    },
-  ],
-  [
-    '--stacked-layout',
-    {
-      features: [
-        ['layout', 'stacked'],
-        ['toolbar', 'top'],
-      ],
-      range: { maximum: OPEN_RANGE_END, minimum: 0 },
-    },
-  ],
-  [
-    '--top-toolbar-layout',
-    { features: [['toolbar', 'top']], range: { maximum: OPEN_RANGE_END, minimum: 0 } },
-  ],
-]);
-const fullRange: WidthRange = { maximum: OPEN_RANGE_END, minimum: 0 };
 const shorthandPrefixes = [
   ['animation-', 'animation'],
   ['background-', 'background'],
@@ -81,10 +32,24 @@ const physicalInsetNames = new Set<string>(['bottom', 'left', 'right', 'top']);
 
 export function overrideProblems(filePath: string, style: string): ReadonlyArray<string> {
   const declarations = styledDeclarations(parse(style));
+  const definitions = new Map(
+    [[...projectCustomMedia()], [...customMediaDefinitions(style)]].flat(),
+  );
+  const overlaps = new Map<string, boolean>();
+  const isOverlap = (one: ReadonlyArray<string>, other: ReadonlyArray<string>): boolean => {
+    const key = JSON.stringify([one, other]);
+    const isKnownOverlap = overlaps.get(key) ?? mediaConditionsOverlap(one, other, definitions);
+    overlaps.set(key, isKnownOverlap);
+    return isKnownOverlap;
+  };
   const problems = new Set<string>();
   for (const [index, one] of declarations.entries()) {
     for (const other of declarations.slice(index + NEXT_DECLARATION_COUNT)) {
-      if (one.source === other.source || !isOverride(one, other)) {
+      if (
+        one.source === other.source ||
+        !isOverride(one, other) ||
+        !isOverlap(one.conditions, other.conditions)
+      ) {
         continue;
       }
       problems.add(
@@ -108,19 +73,6 @@ function areExclusive(one: SelectorShape, other: SelectorShape): boolean {
   return one.valued.some(([name, value]) =>
     other.valued.some(([otherName, otherValue]) => name === otherName && value !== otherValue),
   );
-}
-
-function contextsOverlap(one: MediaContext, other: MediaContext): boolean {
-  if (!rangesOverlap(one.range, other.range) || !rangesOverlap(one.height, other.height)) {
-    return false;
-  }
-  for (const [name, value] of one.features) {
-    const otherValue = other.features.get(name);
-    if (otherValue != null && otherValue !== value) {
-      return false;
-    }
-  }
-  return true;
 }
 
 function excludesAny(
@@ -149,41 +101,10 @@ function isOverride(one: StyledDeclaration, other: StyledDeclaration): boolean {
   if (!propertiesCollide(one.property, other.property)) {
     return false;
   }
-  if (!contextsOverlap(one.context, other.context)) {
-    return false;
-  }
   if (!sharesIdentity(one.shape, other.shape) || !sharesAncestors(one.shape, other.shape)) {
     return false;
   }
   return !areExclusive(one.shape, other.shape);
-}
-
-function mediaContext(conditions: ReadonlyArray<string>): MediaContext {
-  let range = fullRange;
-  let height = fullRange;
-  const features = new Map<string, string>();
-  for (const condition of conditions) {
-    for (const part of condition.split(/\band\b/u)) {
-      const text = part.trim().replaceAll(/^\(+|\)+$/gu, '');
-      const layout = layoutContexts.get(text);
-      const breakpoint = layout?.range ?? breakpointRanges.get(text);
-      const heightRange = heightRanges.get(text);
-      for (const [name, value] of layout?.features ?? []) {
-        features.set(name, value);
-      }
-      if (breakpoint != null) {
-        range = tighten(range, breakpoint);
-        continue;
-      }
-      if (heightRange != null) {
-        height = tighten(height, heightRange);
-        continue;
-      }
-      const [name = '', value = ''] = text.split(':').map((piece) => piece.trim());
-      features.set(name, value);
-    }
-  }
-  return { features, height, range };
 }
 
 function propertiesCollide(one: string, other: string): boolean {
@@ -191,10 +112,6 @@ function propertiesCollide(one: string, other: string): boolean {
     return true;
   }
   return familyOf(one) === other || familyOf(other) === one;
-}
-
-function rangesOverlap(one: WidthRange, other: WidthRange): boolean {
-  return Math.max(one.minimum, other.minimum) < Math.min(one.maximum, other.maximum);
 }
 
 function selectorShape(selector: string): SelectorShape {
@@ -268,10 +185,9 @@ function styledDeclarations(root: Container): ReadonlyArray<StyledDeclaration> {
       }
       parent = parent.parent;
     }
-    const context = mediaContext(conditions);
     for (const selector of selectors) {
       declarations.push({
-        context,
+        conditions,
         property: declaration.prop.toLowerCase(),
         selector,
         shape: selectorShape(selector),
@@ -281,21 +197,6 @@ function styledDeclarations(root: Container): ReadonlyArray<StyledDeclaration> {
   });
   return declarations;
 }
-
-function tighten(range: WidthRange, limit: WidthRange): WidthRange {
-  return {
-    maximum: Math.min(range.maximum, limit.maximum),
-    minimum: Math.max(range.minimum, limit.minimum),
-  };
-}
-
-type LayoutContext = { features: ReadonlyArray<readonly [string, string]>; range: WidthRange };
-
-type MediaContext = {
-  features: ReadonlyMap<string, string>;
-  height: WidthRange;
-  range: WidthRange;
-};
 
 type SelectorShape = {
   ancestors: ReadonlyArray<string>;
@@ -307,11 +208,9 @@ type SelectorShape = {
 };
 
 type StyledDeclaration = {
-  context: MediaContext;
+  conditions: ReadonlyArray<string>;
   property: string;
   selector: string;
   shape: SelectorShape;
   source: Declaration;
 };
-
-type WidthRange = { maximum: number; minimum: number };

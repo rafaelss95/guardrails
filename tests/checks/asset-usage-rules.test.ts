@@ -9,12 +9,12 @@ test('site code counts as a place that uses assets', () => {
   expect(isAssetUsageSource('source/checks/asset-usage-rules.ts')).toBe(false);
   expect(isAssetUsageSource('tests/catalog.test.ts')).toBe(false);
   expect(isAssetUsageSource('README.md')).toBe(false);
-  expect(isAssetUsageSource('src/assets/star.svg')).toBe(false);
+  expect(isAssetUsageSource('src/assets/stone.svg')).toBe(false);
 });
 
 test('an asset that no site code mentions is reported', () => {
   const sourceTexts = [
-    { filePath: 'src/assets/images.ts', text: 'import star from "#assets/shapes/star.svg";' },
+    { filePath: 'src/assets/images.ts', text: 'import stone from "#assets/shapes/stone.svg";' },
     { filePath: 'src/layouts/Page.astro', text: '<link href="/icon.svg" rel="icon" />' },
   ];
   expect(
@@ -25,7 +25,7 @@ test('an asset that no site code mentions is reported', () => {
         'public/old-banner.png',
         'src/assets/images.ts',
         'src/assets/shapes/moon.svg',
-        'src/assets/shapes/star.svg',
+        'src/assets/shapes/stone.svg',
         'src/components/Card.astro',
       ],
       sourceTexts,
@@ -45,8 +45,8 @@ test('an asset matched by an import glob counts as used', () => {
   ];
   expect(
     assetUsageProblems(
-      ['src/assets/maps/crispim-map.png', 'src/assets/maps/crispim-ink.webp'],
+      ['src/assets/maps/city-map.png', 'src/assets/maps/city-ink.webp'],
       sourceTexts,
     ),
-  ).toEqual(['src/assets/maps/crispim-ink.webp is not used by the site']);
+  ).toEqual(['src/assets/maps/city-ink.webp is not used by the site']);
 });

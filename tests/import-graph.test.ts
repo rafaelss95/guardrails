@@ -8,10 +8,10 @@ test('hash imports are found in static, side effect, and dynamic imports', () =>
   const text = [
     "import { copy } from '#source/copy';",
     "import '#scripts/press';",
-    "const data = await import('#assets/game-data');",
+    "const data = await import('#assets/maps-data');",
     "import { join } from 'node:path';",
   ].join('\n');
-  expect(hashImports(text)).toEqual(['#source/copy', '#scripts/press', '#assets/game-data']);
+  expect(hashImports(text)).toEqual(['#source/copy', '#scripts/press', '#assets/maps-data']);
 });
 
 test('the longest alias wins', () => {
@@ -32,25 +32,25 @@ test('the files a page imports are followed through layouts and components', () 
       },
     }),
     'source/copy.ts': 'export const copy = {};\n',
-    'src/layouts/GameLayout.astro': "---\nimport { copy } from '#source/copy';\n---\n",
-    'src/pages/game.astro': [
+    'src/layouts/PageLayout.astro': "---\nimport { copy } from '#source/copy';\n---\n",
+    'src/pages/maps.astro': [
       '---',
-      "import GameLayout from '#layouts/GameLayout.astro';",
-      "import GamePainting from '#sections/GamePainting.astro';",
+      "import PageLayout from '#layouts/PageLayout.astro';",
+      "import CanvasPanel from '#sections/CanvasPanel.astro';",
       '---',
       '',
     ].join('\n'),
-    'src/sections/GamePainting.astro': '<canvas></canvas>\n',
-    'src/sections/Offer.astro': '<p></p>\n',
+    'src/sections/CanvasPanel.astro': '<canvas></canvas>\n',
+    'src/sections/Order.astro': '<p></p>\n',
   };
   for (const [path, text] of Object.entries(files)) {
     mkdirSync(dirname(join(root, path)), { recursive: true });
     writeFileSync(join(root, path), text);
   }
-  const imported = importedFiles(root, ['src/pages/game.astro']);
+  const imported = importedFiles(root, ['src/pages/maps.astro']);
   rmSync(root, { force: true, recursive: true });
-  expect(imported).toContain('src/layouts/GameLayout.astro');
-  expect(imported).toContain('src/sections/GamePainting.astro');
+  expect(imported).toContain('src/layouts/PageLayout.astro');
+  expect(imported).toContain('src/sections/CanvasPanel.astro');
   expect(imported).toContain('source/copy.ts');
-  expect(imported).not.toContain('src/sections/Offer.astro');
+  expect(imported).not.toContain('src/sections/Order.astro');
 });
