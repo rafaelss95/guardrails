@@ -4,15 +4,15 @@ import { cssDepthProblems, folderDepthProblems } from '#source/checks/depth-rule
 test('folders stay at most three levels deep', () => {
   const root = '/repository';
   const filePaths = [
-    '/repository/src/components/cards/gift/Card.astro',
-    '/repository/src/components/cards/gift/large/Card.astro',
+    '/repository/src/components/cards/grape/Card.astro',
+    '/repository/src/components/cards/grape/large/Card.astro',
     '/repository/vendor/a/b/c/d/e.ts',
-    '/repository/src/pages/lista-de-presentes.astro',
-    '/repository/src/components/lista-de-presentes.astro',
-    '/repository/public/gift-list.svg',
+    '/repository/src/pages/lista-de-uvas.astro',
+    '/repository/src/components/lista-de-uvas.astro',
+    '/repository/public/grape-list.svg',
   ];
   expect(folderDepthProblems(root, filePaths)).toEqual([
-    'src/components/cards/gift/large/Card.astro is nested more than 3 folders deep',
+    'src/components/cards/grape/large/Card.astro is nested more than 3 folders deep',
   ]);
 });
 

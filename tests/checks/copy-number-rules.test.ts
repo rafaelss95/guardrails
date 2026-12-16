@@ -37,7 +37,7 @@ test('a paper size, a law article, an ordinal, and 100% stay in the copy', () =>
     problemsOf(copyPath, "const rights = 'Pela Lei Geral de Proteção de Dados, artigo 18.';"),
   ).toEqual([]);
   expect(problemsOf(copyPath, "const place = 'O 1º lugar';")).toEqual([]);
-  expect(problemsOf(copyPath, "const footer = 'Livro 100% digital';")).toEqual([]);
+  expect(problemsOf(copyPath, "const footer = 'Folheto 100% digital';")).toEqual([]);
 });
 
 test('only the copy file is checked', () => {

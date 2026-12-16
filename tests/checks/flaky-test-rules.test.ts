@@ -25,11 +25,11 @@ test('a test file may not lean on time, chance, a focused test, or another try',
 });
 
 test('helpers under tests and unit tests beside their module are checked too', () => {
-  expect(flakyTestProblems('tests/browser/game-steps.ts', timer)).toEqual([
-    'tests/browser/game-steps.ts waits on a timer instead of a condition',
+  expect(flakyTestProblems('tests/browser/maps-steps.ts', timer)).toEqual([
+    'tests/browser/maps-steps.ts waits on a timer instead of a condition',
   ]);
-  expect(flakyTestProblems('book/drawing/kit/path.test.ts', timer)).toEqual([
-    'book/drawing/kit/path.test.ts waits on a timer instead of a condition',
+  expect(flakyTestProblems('brochure/diagram/kit/path.test.ts', timer)).toEqual([
+    'brochure/diagram/kit/path.test.ts waits on a timer instead of a condition',
   ]);
 });
 

@@ -8,8 +8,8 @@ test('a style sheet uses rem and variables', () => {
     `.card { margin: 0.5rem; }`,
     `${commentOpening} note */`,
     '.title { padding: 4px; font-size: 1em; }',
-    '.star { color: red; background: var(--color-gold); fill: currentColor; }',
-    ".tree { background: url('tree.svg'); border-color: rgb(0 0 0); }",
+    '.stone { color: red; background: var(--color-gold); fill: currentColor; }',
+    ".tower { background: url('tower.svg'); border-color: rgb(0 0 0); }",
     '.glow { background: linear-gradient(var(--color-gold), var(--color-red)); }',
     '.shine { background: radial-gradient(#fff, var(--color-red)); }',
     '.ribbon { font-family: var(--font-body); }',
@@ -49,7 +49,7 @@ test('a selector is a class, an element, or document state', () => {
     '::view-transition-old(root) { gap: 1rem; }',
     ':global(.runtime) { gap: 1rem; }',
     '.broken:has( { gap: 1rem; }',
-    '@media (prefers-reduced-motion: reduce) { .snow { animation: none; } }',
+    '@media (prefers-reduced-motion: reduce) { .sand { animation: none; } }',
     '@keyframes fall { from { opacity: 0; } to { opacity: 1; } }',
     '@font-face { font-display: swap; }',
     "@import 'base.css';",
@@ -74,10 +74,10 @@ test('a selector is a class, an element, or document state', () => {
 test('every animation name has keyframes', () => {
   const style = [
     '@keyframes fall { to { opacity: 1; } }',
-    '.snow { animation: fall 2s ease-in infinite, sparkle 1s; }',
-    '.star { animation-name: twinkle; animation: none; }',
-    '.bell { animation: var(--ring) 1s; }',
-    '.tree { animation: sparkle 1s; }',
+    '.sand { animation: fall 2s ease-in infinite, sparkle 1s; }',
+    '.stone { animation-name: twinkle; animation: none; }',
+    '.badge { animation: var(--ring) 1s; }',
+    '.tower { animation: sparkle 1s; }',
     '',
   ].join('\n');
   expect(missingKeyframeNames(style)).toEqual(['sparkle', 'twinkle']);

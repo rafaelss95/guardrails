@@ -13,9 +13,9 @@ test('markup has no comment, inline style, literal copy, or blank line', () => {
     '<section class="hero" style="color: red">',
     '  Welcome aboard',
     '',
-    "  <img alt='Snow' src='/snow.png'>",
+    "  <img alt='Sand' src='/sand.png'>",
     "  <p title={label}>{'Hello there'}</p>",
-    `  <p aria-label={\`Gift ${interpolation}\`}>{label}</p>`,
+    `  <p aria-label={\`Grape ${interpolation}\`}>{label}</p>`,
     "  <p data-label='Kept'>{label}</p>",
     '  <style>',
     '',
@@ -38,23 +38,23 @@ test('markup has no comment, inline style, literal copy, or blank line', () => {
 });
 
 test('visible copy is found in attributes, expressions, and fragments', () => {
-  expect(markupProblems('a.astro', "<Image alt='Snow' src={snow} />\n")).toEqual([
+  expect(markupProblems('a.astro', "<Image alt='Sand' src={sand} />\n")).toEqual([
     'a.astro has visible text outside source/copy.ts',
   ]);
   expect(markupProblems('b.astro', "<p>{'Ho'}</p>\n")).toEqual([
     'b.astro has visible text outside source/copy.ts',
   ]);
-  expect(markupProblems('c.astro', '<p title={`Gift`}></p>\n')).toEqual([
+  expect(markupProblems('c.astro', '<p title={`Grape`}></p>\n')).toEqual([
     'c.astro has visible text outside source/copy.ts',
   ]);
-  expect(markupProblems('d.astro', '<>Snow</>\n')).toEqual([
+  expect(markupProblems('d.astro', '<>Sand</>\n')).toEqual([
     'd.astro has visible text outside source/copy.ts',
   ]);
   expect(markupProblems('e.astro', "<p class='x' data-title='Kept'>{label}</p>\n")).toEqual([]);
   expect(markupProblems('f.astro', '<p title={label} value={count}></p>\n')).toEqual([]);
   expect(markupProblems('source/copy.ts', '<p>Boas-vindas</p>\n')).toEqual([]);
   expect(markupProblems('g.astro', '---\nconst open = 1;\n')).toEqual([]);
-  expect(markupProblems('notes.md', '<p>Snow</p>\n')).toEqual([]);
+  expect(markupProblems('notes.md', '<p>Sand</p>\n')).toEqual([]);
 });
 
 test('html attributes are alphabetical', () => {
@@ -74,10 +74,10 @@ test('html attributes are alphabetical', () => {
 });
 
 test('an astro page uses the Image component', () => {
-  expect(markupProblems('gift.astro', '<img alt={label} src={gift}>\n')).toEqual([
-    'gift.astro uses img instead of the Astro Image component',
+  expect(markupProblems('grape.astro', '<img alt={label} src={grape}>\n')).toEqual([
+    'grape.astro uses img instead of the Astro Image component',
   ]);
-  expect(markupProblems('gift.html', '<img alt={label} src={gift}>\n')).toEqual([]);
+  expect(markupProblems('grape.html', '<img alt={label} src={grape}>\n')).toEqual([]);
 });
 
 test('a disabled control explains itself', () => {

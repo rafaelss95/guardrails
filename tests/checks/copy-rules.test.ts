@@ -6,13 +6,13 @@ import { defaultConfiguration } from '#source/configuration';
 const root = '/repository';
 const copyText = [
   'export const copy = {',
-  "  pages: { home: { title: 'Loja Exemplo' } },",
+  "  pages: { home: { title: 'Site Exemplo' } },",
   '  text: {',
-  "    giftHeading: 'Presentes',",
+  "    grapeHeading: 'Uvas',",
   "    lights_label: 'Luzes',",
-  "    snowLabel: 'Neve ❄',",
-  "    starLabel: 'Estrela',",
-  "    treeLabel: 'Árvore © ®',",
+  "    sandLabel: 'Areia ❄',",
+  "    stoneLabel: 'Pedra',",
+  "    towerLabel: 'Árvore © ®',",
   '  } as const,',
   '};',
   '',
@@ -22,39 +22,39 @@ test('visitor copy keys are English camelCase, referenced, and free of icons', (
   const sourceTexts = [
     file('source/copy.ts', copyText),
     file(
-      'src/components/Gift.astro',
-      '<h2>{copy.text.giftHeading}</h2>\n<p>{copy.text.bellLabel}</p>\n',
+      'src/components/Grape.astro',
+      '<h2>{copy.text.grapeHeading}</h2>\n<p>{copy.text.badgeLabel}</p>\n',
     ),
     file(
       'src/scripts/lights.ts',
-      'const labels = { lights: \'lights_label\', snow: "snowLabel" };\n',
+      'const labels = { lights: \'lights_label\', sand: "sandLabel" };\n',
     ),
-    file('src/scripts/tree.ts', 'show(copy.text.treeLabel);\nshow(copy.text.bellLabel);\n'),
-    file('tests/star.test.ts', 'show(copy.text.starLabel);\n'),
+    file('src/scripts/tower.ts', 'show(copy.text.towerLabel);\nshow(copy.text.badgeLabel);\n'),
+    file('tests/stone.test.ts', 'show(copy.text.stoneLabel);\n'),
   ];
   expect(copyProblems(root, sourceTexts)).toEqual([
     'source/copy.ts text key lights_label must be English camelCase',
-    'source/copy.ts has unreferenced text key starLabel',
-    'source/copy.ts is missing text key bellLabel referenced in src/components/Gift.astro, src/scripts/tree.ts',
+    'source/copy.ts has unreferenced text key stoneLabel',
+    'source/copy.ts is missing text key badgeLabel referenced in src/components/Grape.astro, src/scripts/tower.ts',
     'source/copy.ts contains an icon character on line 6',
   ]);
 });
 
 test('copy text is not concatenated or interpolated', () => {
-  const plus = ['show(copy.text.giftHeading + ', "'!' + name);"].join('');
-  const template = ['show(`', '$', '{copy.text.giftHeading} now`);'].join('');
+  const plus = ['show(copy.text.grapeHeading + ', "'!' + name);"].join('');
+  const template = ['show(`', '$', '{copy.text.grapeHeading} now`);'].join('');
   const astro = [
     '---',
-    `const heading = ${['copy.text.giftHeading + ', "'!'"].join('')};`,
+    `const heading = ${['copy.text.grapeHeading + ', "'!'"].join('')};`,
     '---',
-    `<h2 title={${['`', '$', '{copy.text.giftHeading}`'].join('')}}>{heading}</h2>`,
-    `<p>{${['copy.text.giftHeading + ', 'name'].join('')}}</p>`,
-    '<p>{copy.text.giftHeading}</p>',
-    `<script>show(${['copy.text.giftHeading + ', 'name'].join('')});</script>`,
+    `<h2 title={${['`', '$', '{copy.text.grapeHeading}`'].join('')}}>{heading}</h2>`,
+    `<p>{${['copy.text.grapeHeading + ', 'name'].join('')}}</p>`,
+    '<p>{copy.text.grapeHeading}</p>',
+    `<script>show(${['copy.text.grapeHeading + ', 'name'].join('')});</script>`,
     '',
   ].join('\n');
   const sourceTexts = [
-    file('src/scripts/plus.ts', `${plus}\nshow(1 + 2);\nshow(copy.text.giftHeading);\n`),
+    file('src/scripts/plus.ts', `${plus}\nshow(1 + 2);\nshow(copy.text.grapeHeading);\n`),
     file('src/scripts/template.ts', `${template}\n`),
     file('src/components/Heading.astro', astro),
   ];
@@ -68,14 +68,14 @@ test('copy text is not concatenated or interpolated', () => {
   ]);
 });
 
-test('book copy keys count as copy and are checked the same way', () => {
-  const bookCopyText = [
+test('brochure copy keys count as copy and are checked the same way', () => {
+  const brochureCopyText = [
     'export const copy = {',
     '  text: {',
-    "    giftHeading: 'Presentes',",
+    "    grapeHeading: 'Uvas',",
     '  },',
     '} as const;',
-    'export const bookCopy = {',
+    'export const brochureCopy = {',
     '  text: {',
     "    coverTitle: 'Capa',",
     "    coverTitleLine: 'Linha',",
@@ -83,16 +83,22 @@ test('book copy keys count as copy and are checked the same way', () => {
     '} as const;',
     '',
   ].join('\n');
-  const template = ['show(`', '$', '{bookCopy.text.coverTitle} now`);'].join('');
+  const template = ['show(`', '$', '{brochureCopy.text.coverTitle} now`);'].join('');
   const sourceTexts = [
-    file('source/copy.ts', bookCopyText),
-    file('book/build/cover.ts', `show(bookCopy.text.coverTitleLine);\n${template}\n`),
-    file('src/scripts/gift.ts', 'show(copy.text.giftHeading);\nshow(bookCopy.text.backTitle);\n'),
+    file('source/copy.ts', brochureCopyText),
+    file('brochure/build/cover.ts', `show(brochureCopy.text.coverTitleLine);\n${template}\n`),
+    file(
+      'src/scripts/grape.ts',
+      'show(copy.text.grapeHeading);\nshow(brochureCopy.text.backTitle);\n',
+    ),
   ];
-  const bookConfiguration = { ...defaultConfiguration(), copyObjects: ['bookCopy', 'copy'] };
-  expect(copyProblems(root, sourceTexts, bookConfiguration)).toEqual([
-    'book/build/cover.ts:2 composes copy text, use a source/copy.ts function that takes the value',
-    'source/copy.ts is missing text key backTitle referenced in src/scripts/gift.ts',
+  const brochureConfiguration = {
+    ...defaultConfiguration(),
+    copyObjects: ['brochureCopy', 'copy'],
+  };
+  expect(copyProblems(root, sourceTexts, brochureConfiguration)).toEqual([
+    'brochure/build/cover.ts:2 composes copy text, use a source/copy.ts function that takes the value',
+    'source/copy.ts is missing text key backTitle referenced in src/scripts/grape.ts',
   ]);
 });
 
@@ -100,17 +106,17 @@ test('copy text keeps no placeholders for values', () => {
   const placeholderCopyText = [
     'export const copy = {',
     '  text: {',
-    "    giftHeading: 'Presentes para {name}',",
+    "    grapeHeading: 'Uvas para {name}',",
     '  },',
     '} as const;',
     '',
   ].join('\n');
   const sourceTexts = [
     file('source/copy.ts', placeholderCopyText),
-    file('src/scripts/gift.ts', 'show(copy.text.giftHeading);\n'),
+    file('src/scripts/grape.ts', 'show(copy.text.grapeHeading);\n'),
   ];
   expect(copyProblems(root, sourceTexts)).toEqual([
-    'source/copy.ts text key giftHeading has a placeholder, use a function that takes the value',
+    'source/copy.ts text key grapeHeading has a placeholder, use a function that takes the value',
   ]);
 });
 

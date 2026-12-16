@@ -9,10 +9,10 @@ function problemsOf(text: string): ReadonlyArray<string> {
 test('a constant that only renames an import or a module constant fails', () => {
   expect(
     problemsOf(
-      "import { DRAWING_COUNT } from '#source/numbers';\nconst drawingCount = DRAWING_COUNT;",
+      "import { DIAGRAM_COUNT } from '#source/numbers';\nconst diagramCount = DIAGRAM_COUNT;",
     ),
   ).toEqual([
-    'source/sample.ts:2 renames DRAWING_COUNT to drawingCount, use DRAWING_COUNT directly',
+    'source/sample.ts:2 renames DIAGRAM_COUNT to diagramCount, use DIAGRAM_COUNT directly',
   ]);
   expect(
     problemsOf(

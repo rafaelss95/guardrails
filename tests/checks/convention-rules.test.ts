@@ -40,11 +40,11 @@ test('a loop skips an iteration with continue instead of wrapping its body', () 
 
 test('a literal list uses as const instead of a readonly annotation', () => {
   const text = [
-    "const names: ReadonlyArray<string> = ['bell', 'star'];",
-    "const kinds: readonly string[] = ['tree'] as const;",
+    "const names: ReadonlyArray<string> = ['badge', 'stone'];",
+    "const kinds: readonly string[] = ['tower'] as const;",
     'const empty: ReadonlyArray<string> = [];',
-    "const collected: string[] = ['star'];",
-    "const tags = ['bell', 'star'] as const;",
+    "const collected: string[] = ['stone'];",
+    "const tags = ['badge', 'stone'] as const;",
     '',
   ].join('\n');
   expect(problems('lists.ts', text)).toEqual([
@@ -115,9 +115,9 @@ test('shapes follow the conventions for spreads, indexes, strings, generics, and
 test('a switch has sorted cases and no default', () => {
   const text = [
     'switch (kind) {',
-    "  case 'tree':",
+    "  case 'tower':",
     '    break;',
-    "  case 'bell':",
+    "  case 'badge':",
     '    break;',
     '  default:',
     '    break;',

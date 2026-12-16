@@ -28,9 +28,9 @@ test('a name stays positive', () => {
 });
 
 test('a class name stays positive', () => {
-  const style = '.card-hidden {}\n.no-snow {}\n.aria-disabled {}\n';
+  const style = '.card-hidden {}\n.no-sand {}\n.aria-disabled {}\n';
   expect(polarityStyleProblems('style.css', style)).toEqual([
-    'style.css uses the negative name no-snow',
+    'style.css uses the negative name no-sand',
   ]);
   const markup = '<div class="card   unselected-card"></div>\n';
   expect(polarityStyleProblems('page.astro', markup)).toEqual([
