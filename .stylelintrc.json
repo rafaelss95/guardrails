@@ -2,7 +2,7 @@
   "extends": ["stylelint-config-standard"],
   "overrides": [
     { "customSyntax": "postcss-html", "files": ["**/*.astro"] },
-    { "files": ["src/styles/reset.css"], "rules": { "declaration-no-important": null } }
+    { "files": ["**/reset.css"], "rules": { "declaration-no-important": null } }
   ],
   "plugins": ["stylelint-plugin-use-baseline"],
   "reportDescriptionlessDisables": true,

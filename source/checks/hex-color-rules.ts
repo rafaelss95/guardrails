@@ -1,19 +1,24 @@
 import type { SourceText } from '#source/checks/files';
+import type { Configuration } from '#source/configuration';
 import { isAstroFile, isTypeScriptSourceFile, relativePath } from '#source/checks/file-kinds';
+import { configuration } from '#source/configuration';
 
 const allowedHexLinePatterns = [/name="theme-color"/u, /type="color"/u] as const;
 const checkedRootNames = new Set<string>(['source', 'src']);
-const drawingDataFolder = 'src/assets/game/';
 const hexColorPattern = /#[0-9a-f]{3,8}\b/iu;
 
 export function hexColorProblems(
   root: string,
   sourceTexts: ReadonlyArray<SourceText>,
+  { hexColorIgnoredFolders }: Configuration = configuration(),
 ): ReadonlyArray<string> {
   const problems: string[] = [];
   for (const { filePath, text } of sourceTexts) {
     const path = relativePath(root, filePath);
-    if (!isHexCheckedFile(path)) {
+    if (
+      !isHexCheckedFile(path) ||
+      hexColorIgnoredFolders.some((folder) => path.startsWith(folder))
+    ) {
       continue;
     }
     for (const [lineIndex, line] of text.split('\n').entries()) {
@@ -34,7 +39,7 @@ function isAllowedHexLine(path: string, line: string): boolean {
 
 function isHexCheckedFile(path: string): boolean {
   const [rootName = ''] = path.split('/');
-  if (!checkedRootNames.has(rootName) || path.startsWith(drawingDataFolder)) {
+  if (!checkedRootNames.has(rootName)) {
     return false;
   }
   return isTypeScriptSourceFile(path) || isAstroFile(path);

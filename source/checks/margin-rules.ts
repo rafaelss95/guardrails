@@ -1,7 +1,7 @@
 import { blankedStrings, withoutComments } from '#source/checks/css-text';
 
 const declarationPattern = /(?:^|[;{\s])(margin(?:-[a-z]+)*)\s*:\s*([^;}]+)/gu;
-const resetFileSuffix = 'src/styles/reset.css';
+const resetFileSuffix = '/reset.css';
 const scrollbarTrackRulePattern = /[^{};]*::-webkit-scrollbar-track\s*\{[^{}]*\}/gu;
 
 export function marginProblems(filePath: string, style: string): ReadonlyArray<string> {
